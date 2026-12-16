@@ -559,6 +559,37 @@
               <p class="text-[11px] text-slate-500">Menyokong lajur: Nama, No KP, No Ahli (G/W/Y/P), Tarikh Lahir, Alamat, Negeri, Cawangan, Bahagian, PDM, No Telefon.</p>
             </div>
 
+            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+              <label class="block text-xs font-bold text-indigo-900">URL / Nama Fail CSV GitHub (Auto Muat Untuk Telefon)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="inputUrlCsvGitHub" type="text" placeholder="Contoh: ./pengundi.csv atau URL Raw GitHub CSV"
+                  class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs" />
+                <button type="button" onclick="simpanDanMuatCsvGitHub()"
+                  class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">
+                  Muat Dari GitHub
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-emerald-900">Sandaran Sistem & Data (JSON)</p>
+                  <p class="text-[11px] text-emerald-700">Muat turun fail <strong>sandaran_pengundi.json</strong> untuk simpanan atau muat naik ke GitHub supaya telefon baca data yang sama.</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="muatTurunSandaranJson()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                  Muat Turun Sandaran (JSON)
+                </button>
+                <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold cursor-pointer">
+                  Pulihkan Sandaran (JSON)
+                  <input id="inputFailSandaranJson" type="file" accept=".json,application/json" onchange="prosesFailSandaranJson(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
             <div class="flex flex-wrap gap-2.5 pt-1">
               <button type="button" onclick="muatDataContoh()"
                 class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
@@ -650,6 +681,9 @@
   <script>
     const KUNCI_STORAN = "sistem_pengundi_kad_v1";
     const KUNCI_SESI_AKSES = "sesi_akses_portal_v1";
+    // Tukar URL ini jika fail CSV di repository GitHub anda mempunyai nama atau lokasi berbeza
+    const URL_CSV_GITHUB_LALAI = "./pengundi.csv";
+    const URL_JSON_GITHUB_LALAI = "./sandaran_pengundi.json";
     const AKAUN_SISTEM = {
       ADMIN: { id: "admin", pass: "admin123", label: "Admin (Akses Penuh)" },
       PETUGAS: { id: "petugas", pass: "petugas123", label: "Petugas (Operasi)" },
@@ -662,6 +696,7 @@
       rekod: [],
       pdmAktif: "TAMAN KENCHANA",
       senaraiPdm: ["TAMAN KENCHANA", "TAMAN KENCANA", "PANDAN INDAH"],
+      urlCsvGitHub: URL_CSV_GITHUB_LALAI,
       bulanKalendar: new Date().getMonth(),
       tahunKalendar: new Date().getFullYear(),
       senaraiPanelSemasa: [],
@@ -739,7 +774,6 @@
       }
     }
 
-    // Menyelaraskan pilihan ucapan daripada dropdown kad ke ruang teks ucapan
     function gunaPilihanUcapanKad(sumberEl) {
       const sel = sumberEl || document.getElementById("kadPilihanUcapan") || document.getElementById("kadUcapanPilihan");
       const semuaTextarea = document.querySelectorAll("textarea[id='kadUcapan']");
@@ -791,6 +825,7 @@
           rekod: keadaan.rekod,
           pdmAktif: keadaan.pdmAktif,
           senaraiPdm: keadaan.senaraiPdm,
+          urlCsvGitHub: keadaan.urlCsvGitHub,
           kataLaluanAkses: {
             ADMIN: AKAUN_SISTEM.ADMIN.pass,
             PETUGAS: AKAUN_SISTEM.PETUGAS.pass
@@ -809,6 +844,86 @@
         window._simpanKeFirestore(true);
       } else {
         paparNotifikasi("Data disimpan di storan lokal. Konfigurasi awan akan aktif automatik apabila tersedia.", "info");
+      }
+    }
+
+    function muatTurunSandaranJson() {
+      try {
+        const kandunganSandaran = {
+          versi: "1.0",
+          tarikhSandaran: new Date().toISOString(),
+          pdmAktif: keadaan.pdmAktif,
+          senaraiPdm: keadaan.senaraiPdm,
+          urlCsvGitHub: keadaan.urlCsvGitHub,
+          rekod: keadaan.rekod
+        };
+        const teksJson = JSON.stringify(kandunganSandaran, null, 2);
+        const blob = new Blob([teksJson], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const pautan = document.createElement("a");
+        pautan.href = url;
+        pautan.download = "sandaran_pengundi.json";
+        document.body.appendChild(pautan);
+        pautan.click();
+        document.body.removeChild(pautan);
+        URL.revokeObjectURL(url);
+        paparNotifikasi(`Sandaran JSON (${keadaan.rekod.length} rekod) berjaya dimuat turun sebagai sandaran_pengundi.json.`, "berjaya");
+      } catch (e) {
+        paparNotifikasi("Gagal menjana fail sandaran JSON.", "ralat");
+      }
+    }
+
+    function gunakanDataSandaranJson(dataJson) {
+      if (!dataJson || typeof dataJson !== "object") return false;
+      const senaraiRekod = Array.isArray(dataJson) ? dataJson : (Array.isArray(dataJson.rekod) ? dataJson.rekod : null);
+      if (!senaraiRekod) return false;
+
+      keadaan.rekod = senaraiRekod;
+      if (!Array.isArray(dataJson)) {
+        if (dataJson.pdmAktif) keadaan.pdmAktif = String(dataJson.pdmAktif).toUpperCase();
+        if (Array.isArray(dataJson.senaraiPdm) && dataJson.senaraiPdm.length > 0) {
+          keadaan.senaraiPdm = Array.from(new Set(dataJson.senaraiPdm.map((p) => String(p).toUpperCase())));
+        }
+        if (dataJson.urlCsvGitHub) keadaan.urlCsvGitHub = String(dataJson.urlCsvGitHub).trim();
+      }
+      simpanStoran();
+      kemasKiniSemuaPaparan();
+      return true;
+    }
+
+    function prosesFailSandaranJson(event) {
+      const fail = event?.target?.files?.[0];
+      if (!fail) return;
+
+      const pembaca = new FileReader();
+      pembaca.onload = (e) => {
+        try {
+          const dataJson = JSON.parse(String(e.target?.result || ""));
+          if (!gunakanDataSandaranJson(dataJson)) {
+            paparNotifikasi("Format fail sandaran JSON tidak sah.", "ralat");
+          } else {
+            paparNotifikasi(`Berjaya memulihkan ${keadaan.rekod.length} rekod daripada fail sandaran JSON.`, "berjaya");
+          }
+        } catch (err) {
+          paparNotifikasi("Gagal membaca fail JSON. Pastikan fail adalah sandaran yang sah.", "ralat");
+        }
+        event.target.value = "";
+      };
+      pembaca.readAsText(fail);
+    }
+
+    async function muatSandaranJsonDariGitHub(secaraSenyap = true) {
+      try {
+        const respon = await fetch(`${URL_JSON_GITHUB_LALAI}?v=${Date.now()}`, { cache: "no-store" });
+        if (!respon.ok) return false;
+        const dataJson = await respon.json();
+        const berjaya = gunakanDataSandaranJson(dataJson);
+        if (berjaya && !secaraSenyap) {
+          paparNotifikasi(`Berjaya memuatkan ${keadaan.rekod.length} rekod dari sandaran_pengundi.json di GitHub.`, "berjaya");
+        }
+        return berjaya;
+      } catch (e) {
+        return false;
       }
     }
 
@@ -922,6 +1037,7 @@
           if (Array.isArray(data.senaraiPdm) && data.senaraiPdm.length > 0) {
             keadaan.senaraiPdm = Array.from(new Set(data.senaraiPdm.map((p) => String(p).toUpperCase())));
           }
+          if (data.urlCsvGitHub) keadaan.urlCsvGitHub = String(data.urlCsvGitHub).trim();
           return;
         }
       } catch (e) {
@@ -1149,6 +1265,11 @@
         keadaan.senaraiPdm.unshift(pdm);
       }
 
+      const inpUrlCsv = document.getElementById("inputUrlCsvGitHub");
+      if (inpUrlCsv && document.activeElement !== inpUrlCsv) {
+        inpUrlCsv.value = keadaan.urlCsvGitHub || URL_CSV_GITHUB_LALAI;
+      }
+
       const labelSide = document.getElementById("labelPdmSidebar");
       if (labelSide) labelSide.textContent = `PDM: ${pdm}`;
 
@@ -1262,6 +1383,123 @@
       return hasil;
     }
 
+    function huraikanTeksCsvKeRekod(teksCsv) {
+      let teks = String(teksCsv || "").replace(/^\uFEFF/, "");
+      const barisSemua = teks.split(/\r?\n/).filter((b) => b.trim() !== "");
+      if (barisSemua.length < 2) {
+        return { error: "Fail CSV kosong atau tidak mempunyai data." };
+      }
+
+      const barisPertama = barisSemua[0];
+      const kiraKoma = (barisPertama.match(/,/g) || []).length;
+      const kiraTitikKoma = (barisPertama.match(/;/g) || []).length;
+      const pemisah = kiraTitikKoma > kiraKoma ? ";" : ",";
+
+      const kepala = pecahBarisCsv(barisPertama, pemisah).map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      const cariIndeks = (senaraiKunci) => {
+        for (const kunci of senaraiKunci) {
+          const idx = kepala.findIndex((h) => h === kunci || h.includes(kunci));
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      const iNama = cariIndeks(["nama", "name", "penama", "pengundi"]);
+      const iNoKp = cariIndeks(["nokp", "kp", "ic", "nric", "kadpengenalan"]);
+      const iNoAhli = cariIndeks(["noahli", "nomborahli", "nokeahlian", "keahlian", "ahli"]);
+      const iKategori = cariIndeks(["kategori", "sayap", "jenisahli", "kod"]);
+      const iLahir = cariIndeks(["tarikhlahir", "lahir", "dob", "birthdate"]);
+      const iAlamat = cariIndeks(["alamat", "address", "jalan", "taman"]);
+      const iNegeri = cariIndeks(["negeri", "state", "wilayah"]);
+      const iCawangan = cariIndeks(["cawangan", "branch"]);
+      const iBahagian = cariIndeks(["bahagian", "parlimen", "division"]);
+      const iPdm = cariIndeks(["pdm", "lokaliti"]);
+      const iTel = cariIndeks(["tel", "telefon", "phone", "hp", "nohp", "whatsapp"]);
+
+      const rekodBaru = [];
+      for (let i = 1; i < barisSemua.length; i++) {
+        const sel = pecahBarisCsv(barisSemua[i], pemisah);
+        if (sel.every((s) => !s)) continue;
+
+        const ambil = (idx) => (idx >= 0 && idx < sel.length ? sel[idx] : "");
+        const nama = ambil(iNama) || sel[0] || "";
+        if (!nama) continue;
+
+        const pdmRekod = (ambil(iPdm) || keadaan.pdmAktif || "TAMAN KENCHANA").toUpperCase();
+        if (!keadaan.senaraiPdm.includes(pdmRekod)) {
+          keadaan.senaraiPdm.push(pdmRekod);
+        }
+
+        rekodBaru.push({
+          nama,
+          noKp: ambil(iNoKp),
+          noAhli: ambil(iNoAhli),
+          kategori: ambil(iKategori),
+          tarikhLahir: ambil(iLahir),
+          alamat: ambil(iAlamat),
+          negeri: ambil(iNegeri),
+          namaCawangan: ambil(iCawangan),
+          namaBahagian: ambil(iBahagian),
+          pdm: pdmRekod,
+          tel: ambil(iTel),
+          lajurCsv: sel
+        });
+      }
+
+      return { rekodBaru };
+    }
+
+    async function muatCsvDariGitHub(urlOverride, secaraSenyap = false) {
+      const sasaran = String(urlOverride || keadaan.urlCsvGitHub || URL_CSV_GITHUB_LALAI).trim();
+      if (!sasaran) return false;
+      try {
+        const pemisahQuery = sasaran.includes("?") ? "&" : "?";
+        const respon = await fetch(`${sasaran}${pemisahQuery}v=${Date.now()}`, { cache: "no-store" });
+        if (!respon.ok) {
+          if (!secaraSenyap) {
+            paparNotifikasi(`Gagal memuat naik CSV dari GitHub (${respon.status}).`, "ralat");
+          }
+          return false;
+        }
+        const teksCsv = await respon.text();
+        if (/^\s*<!doctype html/i.test(teksCsv) || /^\s*<html/i.test(teksCsv)) {
+          if (!secaraSenyap) {
+            paparNotifikasi("Pautan CSV GitHub mengembalikan halaman HTML, bukan fail CSV.", "ralat");
+          }
+          return false;
+        }
+        const hasil = huraikanTeksCsvKeRekod(teksCsv);
+        if (hasil.error || !Array.isArray(hasil.rekodBaru) || hasil.rekodBaru.length === 0) {
+          if (!secaraSenyap) {
+            paparNotifikasi(hasil.error || "Tiada rekod sah ditemui dalam CSV GitHub.", "ralat");
+          }
+          return false;
+        }
+
+        keadaan.rekod = hasil.rekodBaru;
+        keadaan.urlCsvGitHub = sasaran;
+        simpanStoran();
+        kemasKiniSemuaPaparan();
+        if (!secaraSenyap) {
+          paparNotifikasi(`Berjaya memuatkan ${hasil.rekodBaru.length} rekod CSV dari GitHub.`, "berjaya");
+        }
+        return true;
+      } catch (err) {
+        if (!secaraSenyap) {
+          paparNotifikasi("Tidak dapat mencapai fail CSV di GitHub. Semak nama fail atau pautan.", "ralat");
+        }
+        return false;
+      }
+    }
+
+    function simpanDanMuatCsvGitHub() {
+      const inp = document.getElementById("inputUrlCsvGitHub");
+      const nilai = (inp?.value || URL_CSV_GITHUB_LALAI).trim();
+      keadaan.urlCsvGitHub = nilai || URL_CSV_GITHUB_LALAI;
+      simpanStoran();
+      muatCsvDariGitHub(keadaan.urlCsvGitHub, false);
+    }
+
     function prosesFailCsv(event) {
       const fail = event?.target?.files?.[0];
       if (!fail) return;
@@ -1269,73 +1507,17 @@
       const pembaca = new FileReader();
       pembaca.onload = (e) => {
         try {
-          let teks = String(e.target?.result || "").replace(/^\uFEFF/, "");
-          const barisSemua = teks.split(/\r?\n/).filter((b) => b.trim() !== "");
-          if (barisSemua.length < 2) {
-            paparNotifikasi("Fail CSV kosong atau tidak mempunyai data.", "ralat");
+          const hasil = huraikanTeksCsvKeRekod(e.target?.result || "");
+          if (hasil.error) {
+            paparNotifikasi(hasil.error, "ralat");
+            event.target.value = "";
             return;
           }
 
-          const barisPertama = barisSemua[0];
-          const kiraKoma = (barisPertama.match(/,/g) || []).length;
-          const kiraTitikKoma = (barisPertama.match(/;/g) || []).length;
-          const pemisah = kiraTitikKoma > kiraKoma ? ";" : ",";
-
-          const kepala = pecahBarisCsv(barisPertama, pemisah).map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-          const cariIndeks = (senaraiKunci) => {
-            for (const kunci of senaraiKunci) {
-              const idx = kepala.findIndex((h) => h === kunci || h.includes(kunci));
-              if (idx !== -1) return idx;
-            }
-            return -1;
-          };
-
-          const iNama = cariIndeks(["nama", "name", "penama", "pengundi"]);
-          const iNoKp = cariIndeks(["nokp", "kp", "ic", "nric", "kadpengenalan"]);
-          const iNoAhli = cariIndeks(["noahli", "nomborahli", "nokeahlian", "keahlian", "ahli"]);
-          const iKategori = cariIndeks(["kategori", "sayap", "jenisahli", "kod"]);
-          const iLahir = cariIndeks(["tarikhlahir", "lahir", "dob", "birthdate"]);
-          const iAlamat = cariIndeks(["alamat", "address", "jalan", "taman"]);
-          const iNegeri = cariIndeks(["negeri", "state", "wilayah"]);
-          const iCawangan = cariIndeks(["cawangan", "branch"]);
-          const iBahagian = cariIndeks(["bahagian", "parlimen", "division"]);
-          const iPdm = cariIndeks(["pdm", "lokaliti"]);
-          const iTel = cariIndeks(["tel", "telefon", "phone", "hp", "nohp", "whatsapp"]);
-
-          const rekodBaru = [];
-          for (let i = 1; i < barisSemua.length; i++) {
-            const sel = pecahBarisCsv(barisSemua[i], pemisah);
-            if (sel.every((s) => !s)) continue;
-
-            const ambil = (idx) => (idx >= 0 && idx < sel.length ? sel[idx] : "");
-            const nama = ambil(iNama) || sel[0] || "";
-            if (!nama) continue;
-
-            const pdmRekod = (ambil(iPdm) || keadaan.pdmAktif || "TAMAN KENCHANA").toUpperCase();
-            if (!keadaan.senaraiPdm.includes(pdmRekod)) {
-              keadaan.senaraiPdm.push(pdmRekod);
-            }
-
-            rekodBaru.push({
-              nama,
-              noKp: ambil(iNoKp),
-              noAhli: ambil(iNoAhli),
-              kategori: ambil(iKategori),
-              tarikhLahir: ambil(iLahir),
-              alamat: ambil(iAlamat),
-              negeri: ambil(iNegeri),
-              namaCawangan: ambil(iCawangan),
-              namaBahagian: ambil(iBahagian),
-              pdm: pdmRekod,
-              tel: ambil(iTel),
-              lajurCsv: sel
-            });
-          }
-
-          keadaan.rekod = rekodBaru;
+          keadaan.rekod = hasil.rekodBaru;
           simpanStoran();
           kemasKiniSemuaPaparan();
-          paparNotifikasi(`Berjaya mengimport ${rekodBaru.length} rekod pengundi daripada CSV.`, "berjaya");
+          paparNotifikasi(`Berjaya mengimport ${hasil.rekodBaru.length} rekod pengundi daripada CSV.`, "berjaya");
         } catch (err) {
           console.error("Ralat proses CSV:", err);
           paparNotifikasi("Gagal memproses fail CSV. Pastikan format fail sah.", "ralat");
@@ -1778,7 +1960,6 @@
     }
 
     function cetakSenaraiPanelSisi() {
-      // Ambil senarai yang sedang dipaparkan (mengambil kira carian dalam panel jika ada)
       const q = (document.getElementById("carianPanelSisi")?.value || "").trim().toLowerCase();
       const senaraiCetak = (keadaan.senaraiPanelSemasa || []).filter((r) => {
         if (!q) return true;
@@ -1902,7 +2083,6 @@
       }
     }
 
-    // Membuka tab Jana Kad terus daripada indeks rekod dalam keadaan.rekod (untuk butang kalendar / panel)
     function bukaJanaKadDariIndeks(indeks) {
       const idx = parseInt(indeks, 10);
       const r = keadaan.rekod[idx];
@@ -2110,60 +2290,26 @@
       return ySemasa;
     }
 
-    function pilihUcapanDariDropdown() {
-      const sel = document.getElementById("kadUcapanPilihan");
-      const txt = document.getElementById("kadUcapan");
-      if (sel && txt && sel.value) {
-        txt.value = sel.value;
-        lukisKadUcapan();
-      }
-    }
-
-    function lukisBungaElegan(ctx, cx, cy, jejari, warnaKelopak, warnaTengah) {
-      ctx.save();
-      for (let i = 0; i < 6; i++) {
-        const sudut = (i * Math.PI) / 3;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(sudut);
-        ctx.fillStyle = warnaKelopak;
-        ctx.beginPath();
-        ctx.ellipse(0, -jejari * 0.72, jejari * 0.42, jejari * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.fillStyle = warnaTengah;
-      ctx.beginPath();
-      ctx.arc(cx, cy, jejari * 0.34, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Lukis kek hari lahir berwarna-warni dengan lilin menyala yang jelas
     function lukisKekHariLahir(ctx, cx, cy, skala = 1) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(skala, skala);
 
-      // Pinggan / alas kek
       ctx.fillStyle = "#e2e8f0";
       ctx.beginPath();
       ctx.roundRect(-58, 22, 116, 10, 5);
       ctx.fill();
 
-      // Lapisan bawah kek (merah jambu / delima)
       ctx.fillStyle = "#f43f5e";
       ctx.beginPath();
       ctx.roundRect(-48, -4, 96, 28, 8);
       ctx.fill();
 
-      // Lapisan atas kek (kuning cerah / krim)
       ctx.fillStyle = "#fde047";
       ctx.beginPath();
       ctx.roundRect(-38, -26, 76, 24, 8);
       ctx.fill();
 
-      // Aising / krim meleleh di atas
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.roundRect(-38, -26, 76, 9, 5);
@@ -2174,7 +2320,6 @@
         ctx.fill();
       });
 
-      // Lilin hari lahir (3 batang warna berbeza)
       const warnaLilin = ["#38bdf8", "#a855f7", "#10b981"];
       [-18, 0, 18].forEach((lx, idx) => {
         ctx.fillStyle = warnaLilin[idx];
@@ -2182,7 +2327,6 @@
         ctx.roundRect(lx - 3, -44, 6, 18, 2);
         ctx.fill();
 
-        // Api lilin
         ctx.fillStyle = "#f97316";
         ctx.beginPath();
         ctx.ellipse(lx, -50, 4, 6.5, 0, 0, Math.PI * 2);
@@ -2197,7 +2341,6 @@
       ctx.restore();
     }
 
-    // Lukis bunga berwarna-warni yang kemas dan jelas
     function lukisBungaCeria(ctx, cx, cy, jejari, warnaKelopak, warnaTengah) {
       ctx.save();
       ctx.translate(cx, cy);
@@ -2217,7 +2360,6 @@
       ctx.restore();
     }
 
-    // Lukis kad potret yang padat, berwarna-warni, ada kek & bunga, serta jelas dibaca
     function lukisKadUcapan() {
       const canvas = document.getElementById("kanvasKad");
       if (!canvas) return;
@@ -2258,7 +2400,6 @@
       ];
       const tema = senaraiTema[temaIdx];
 
-      // Latar belakang gradien potret berwarna-warni
       const gradLatar = ctx.createLinearGradient(0, 0, w, h);
       gradLatar.addColorStop(0, tema.latarA);
       gradLatar.addColorStop(0.55, tema.latarB);
@@ -2266,20 +2407,17 @@
       ctx.fillStyle = gradLatar;
       ctx.fillRect(0, 0, w, h);
 
-      // Badan utama kad potret yang kemas & padat
       ctx.fillStyle = tema.kadBg;
       ctx.beginPath();
       ctx.roundRect(24, 24, w - 48, h - 48, 28);
       ctx.fill();
 
-      // Bingkai warna-warni berlapis
       ctx.strokeStyle = tema.bingkai;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(36, 36, w - 72, h - 72, 22);
       ctx.stroke();
 
-      // Jalur warna-warni atas & bawah dalam kad
       const jalurWarna = ["#f43f5e", "#f59e0b", "#10b981", "#3b82f6", "#a855f7"];
       const segW = (w - 96) / jalurWarna.length;
       jalurWarna.forEach((wr, idx) => {
@@ -2288,13 +2426,11 @@
         ctx.fillRect(48 + idx * segW, h - 56, segW + 1, 8);
       });
 
-      // Hiasan bunga di penjuru atas & bawah kad
       lukisBungaCeria(ctx, 76, 92, 16, tema.bungaA, "#fde047");
       lukisBungaCeria(ctx, w - 76, 92, 16, tema.bungaB, "#fde047");
       lukisBungaCeria(ctx, 76, h - 92, 15, tema.bungaC, "#fde047");
       lukisBungaCeria(ctx, w - 76, h - 92, 15, tema.bungaA, "#fde047");
 
-      // Konfeti warna-warni kecil supaya kad nampak meriah tetapi tidak serabut
       const titikKonfeti = [
         [135, 76, "#f43f5e"], [w - 135, 76, "#3b82f6"],
         [62, 220, "#10b981"], [w - 62, 220, "#f59e0b"],
@@ -2338,19 +2474,16 @@
         yPos += 48;
       }
 
-      // Kek hari lahir + bunga di bahagian atas tengah supaya padat & ceria
       lukisKekHariLahir(ctx, w / 2, yPos + 46, 0.95);
       lukisBungaCeria(ctx, w / 2 - 95, yPos + 46, 13, tema.bungaB, "#fff");
       lukisBungaCeria(ctx, w / 2 + 95, yPos + 46, 13, tema.bungaC, "#fff");
       yPos += 102;
 
-      // Nama penerima besar & jelas
       ctx.textAlign = "center";
       ctx.fillStyle = tema.teksUtama;
       ctx.font = "800 30px Inter, sans-serif";
       yPos = bungkusTeksKanvas(ctx, namaPenerima, w / 2, yPos + 14, w - 130, 36);
 
-      // Kotak info penerima: No. Ahli, Nama Cawangan, Nama Bahagian & Nama PDM (mengikut Tetapan)
       const tinggiInfo = 76;
       ctx.fillStyle = tema.panelBg;
       ctx.beginPath();
@@ -2374,7 +2507,6 @@
 
       yPos += tinggiInfo + 16;
 
-      // Kotak ucapan padat di tengah kad
       const yUcapan = Math.min(yPos, h - 325);
       const hUcapan = Math.max(125, h - 185 - yUcapan);
       ctx.fillStyle = "#ffffff";
@@ -2389,7 +2521,6 @@
       ctx.font = "600 18px Inter, sans-serif";
       bungkusTeksKanvas(ctx, ucapan, w / 2, yUcapan + 32, w - 170, 26);
 
-      // Bahagian bawah: Tandatangan diletakkan di atas Nama Pengirim & Organisasi
       const yGaris = h - 166;
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1.5;
@@ -2422,7 +2553,6 @@
         ctx.drawImage(asetKad.tandatanganImej, xTeks, yTandatangan, lebarTtd, tinggiTtd);
         ctx.restore();
       } else if (asetKad.adaLukisanTandatangan && kanvasTtd) {
-        // Lukis salinan tandatangan berketebalan lebih jelas pada kanvas kad
         ctx.save();
         ctx.strokeStyle = tema.bingkai;
         ctx.lineWidth = 1.2;
@@ -2473,7 +2603,7 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       muatStoran();
       selaraskanLabelPdm();
       kemasKiniSemuaPaparan();
@@ -2481,6 +2611,10 @@
       sediaKanKanvasTandatangan();
       lukisKadUcapan();
       semakSesiLogMasuk();
+      const dariJson = await muatSandaranJsonDariGitHub(true);
+      if (!dariJson) {
+        await muatCsvDariGitHub(keadaan.urlCsvGitHub, true);
+      }
     });
 
     function isiSemulaInputKataLaluanTetapan() {
@@ -2678,6 +2812,11 @@
     window.tambahPdmBaharu = tambahPdmBaharu;
     window.simpanTetapanPdm = simpanTetapanPdm;
     window.prosesFailCsv = prosesFailCsv;
+    window.muatCsvDariGitHub = muatCsvDariGitHub;
+    window.simpanDanMuatCsvGitHub = simpanDanMuatCsvGitHub;
+    window.muatTurunSandaranJson = muatTurunSandaranJson;
+    window.prosesFailSandaranJson = prosesFailSandaranJson;
+    window.muatSandaranJsonDariGitHub = muatSandaranJsonDariGitHub;
     window.muatDataContoh = muatDataContoh;
     window.kosongkanSemuaData = kosongkanSemuaData;
     window.segerakKeAwanManual = segerakKeAwanManual;
