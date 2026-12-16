@@ -583,10 +583,10 @@
                   class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
                   Muat Turun Sandaran (JSON)
                 </button>
-                <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold cursor-pointer">
+                <label for="inputFailSandaranJson" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold cursor-pointer">
                   Pulihkan Sandaran (JSON)
-                  <input id="inputFailSandaranJson" type="file" accept=".json,application/json" onchange="prosesFailSandaranJson(event)" class="hidden" />
                 </label>
+                <input id="inputFailSandaranJson" type="file" accept="*/*" onchange="prosesFailSandaranJson(event)" class="sr-only" />
               </div>
             </div>
 
@@ -898,7 +898,8 @@
       const pembaca = new FileReader();
       pembaca.onload = (e) => {
         try {
-          const dataJson = JSON.parse(String(e.target?.result || ""));
+          const teksBersih = String(e.target?.result || "").replace(/^\uFEFF/, "").trim();
+          const dataJson = JSON.parse(teksBersih);
           if (!gunakanDataSandaranJson(dataJson)) {
             paparNotifikasi("Format fail sandaran JSON tidak sah.", "ralat");
           } else {
