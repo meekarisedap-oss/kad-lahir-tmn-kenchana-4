@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pengurusan Pengundi, Kalendar & Jana Kad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .kad-bayang {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+  <!-- SKRIN LOG MASUK (LAPISAN AKSES SISTEM) -->
+  <div id="skrinLogMasuk" class="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-extrabold text-base flex items-center justify-center mx-auto shadow">
+          PK
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900">Log Masuk Portal Pengundi & Kad</h2>
+        <p class="text-xs text-slate-500">Pilih peranan akses untuk meneruskan ke dalam sistem</p>
+      </div>
+
+      <div id="ralatLogMasuk" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+      <form onsubmit="prosesLogMasuk(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Peranan Pengguna</label>
+          <select id="pilihPerananLogMasuk" onchange="kemasPaparanMedanKataLaluan()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ADMIN">1. Admin (Akses Penuh)</option>
+            <option value="PETUGAS">2. Petugas (Operasi & Jana Kad)</option>
+            <option value="PELAYAR">3. Pelayar Biasa (Lihat Sahaja / Read Only)</option>
+          </select>
+        </div>
+
+        <div id="bekasIdPengguna">
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID Pengguna</label>
+          <input id="inputIdLogMasuk" type="text" placeholder="Masukkan ID (cth: admin / petugas)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="bekasKataLaluan">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan</label>
+          <input id="inputKataLaluanLogMasuk" type="password" placeholder="Masukkan kata laluan"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="infoAksesPelayar" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+          Mod <strong>Pelayar Biasa (Read Only)</strong> hanya membenarkan paparan maklumat tanpa mengubah tetapan, import/padam data, atau menghantar kad.
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+          Masuk Ke Sistem →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MENU SISI KIRI -->
+  <aside class="w-full md:w-64 bg-slate-900 text-white flex flex-col shrink-0">
+    <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-sm tracking-wide shadow">
+        PK
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">Portal Pengundi & Kad</h1>
+        <p id="labelPdmSidebar" class="text-[11px] text-indigo-300 font-semibold mt-0.5 uppercase">PDM: TAMAN KENCHANA</p>
+      </div>
+    </div>
+
+    <nav class="p-3 flex md:flex-col gap-1.5 overflow-x-auto">
+      <button type="button" id="menu-dashboard" onclick="bukaTab('dashboard')"
+        class="menu-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
+        <span>1. Dashboard</span>
+      </button>
+      <button type="button" id="menu-kalendar" onclick="bukaTab('kalendar')"
+        class="menu-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white whitespace-nowrap transition">
+        <span>2. Kalendar</span>
+      </button>
+      <button type="button" id="menu-jana" onclick="bukaTab('jana')"
+        class="menu-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white whitespace-nowrap transition">
+        <span>3. Jana Kad</span>
+      </button>
+      <button type="button" id="menu-tetapan" onclick="bukaTab('tetapan')"
+        class="menu-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white whitespace-nowrap transition">
+        <span>4. Tetapan</span>
+      </button>
+    </nav>
+
+    <div class="mt-auto p-4 border-t border-slate-800 space-y-2.5">
+      <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] text-slate-400 uppercase font-bold">Akses Semasa</p>
+          <p id="labelPerananAktif" class="text-xs font-extrabold text-amber-300 truncate">Belum Log Masuk</p>
+        </div>
+        <button type="button" onclick="logKeluarSistem()"
+          class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-[11px] font-bold text-white shrink-0">
+          Log Keluar
+        </button>
+      </div>
+
+      <div class="hidden md:block space-y-2">
+        <div id="statusAwanBadge" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-300 flex items-center justify-between">
+          <span>Status Storan</span>
+          <span id="teksStatusAwan" class="font-bold text-emerald-400">Lokal & Awan Sedia</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span id="infoUidAwan" class="text-[10px] text-slate-400 truncate">Mod Lokal Sedia</span>
+          <button type="button" onclick="segerakKeAwanManual()"
+            class="px-2.5 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-600 text-[10px] font-bold text-white shrink-0">
+            Segerak Awan
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- KANDUNGAN UTAMA -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- BAR ATAS -->
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+        <input id="inputCarian" type="text" oninput="kemasKiniSemuaPaparan()"
+          placeholder="Cari nama, no KP, no ahli, cawangan, alamat..."
+          class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="pilihPdmAtas" onchange="tukarPdmDariAtas()"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="SEMUA">SEMUA PDM</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="badgePdmAktif" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">
+          PDM Kad: TAMAN KENCHANA
+        </span>
+      </div>
+    </header>
+
+    <!-- NOTIFIKASI RINGKAS -->
+    <div id="kotakNotifikasi" class="hidden mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-xl text-sm font-semibold border"></div>
+
+    <main class="p-4 sm:p-6 space-y-6 flex-1">
+
+      <!-- ==================== 1. TAB DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-3">
+            <button type="button" onclick="bukaPanelSenarai('SEMUA_PENGUNDI')"
+              class="text-left w-full hover:border-indigo-400 transition group">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Jumlah Semua Pengundi</p>
+              <p id="statSemuaPengundi" class="text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
+              <p class="text-xs text-indigo-600 font-semibold mt-1.5 group-hover:underline">Klik papar senarai penuh →</p>
+            </button>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onclick="bukaPanelSenarai('DALAM_SELANGOR')"
+                class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-left transition">
+                <span class="text-[10px] font-bold text-emerald-700 block">Dalam Selangor</span>
+                <span id="statPecahanDalamSelangor" class="text-base font-extrabold text-emerald-900 mt-0.5 block">0</span>
+              </button>
+              <button type="button" onclick="bukaPanelSenarai('LUAR_SELANGOR')"
+                class="p-2 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-left transition">
+                <span class="text-[10px] font-bold text-amber-700 block">Luar Selangor</span>
+                <span id="statPecahanLuarSelangor" class="text-base font-extrabold text-amber-900 mt-0.5 block">0</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" onclick="bukaPanelSenarai('SEMUA_AHLI')"
+            class="text-left bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 hover:border-blue-400 transition group">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Jumlah Ahli (Ada No. Ahli)</p>
+            <p id="statSemuaAhli" class="text-3xl font-extrabold text-blue-700 mt-1.5">0</p>
+            <p class="text-xs text-blue-600 font-semibold mt-2 group-hover:underline">Klik papar senarai ahli →</p>
+          </button>
+
+          <button type="button" onclick="bukaPanelSenarai('AHLI_DALAM_SELANGOR')"
+            class="text-left bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 hover:border-emerald-400 transition group">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ahli Dlm Sel</p>
+            <p id="statDalamSelangor" class="text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
+            <p class="text-xs text-emerald-600 font-semibold mt-2 group-hover:underline">Klik papar senarai & jana kad →</p>
+          </button>
+
+          <button type="button" onclick="bukaPanelSenarai('AHLI_LUAR_SELANGOR')"
+            class="text-left bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 hover:border-amber-400 transition group">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ahli Luar Sel</p>
+            <p id="statLuarSelangor" class="text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
+            <p class="text-xs text-amber-600 font-semibold mt-2 group-hover:underline">Klik papar senarai & jana kad →</p>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-bold text-base text-slate-900">Pecahan Ahli (No. Ahli G / W / Y / P)</h2>
+                <p class="text-xs text-slate-500">Klik mana-mana kategori untuk lihat senarai penuh di sebelah</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <button type="button" onclick="bukaPanelSenarai('KAT_G')"
+                class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-left transition">
+                <span class="text-[11px] font-bold text-indigo-700 block">G = Cawangan</span>
+                <span id="statKatG" class="text-2xl font-extrabold text-indigo-900 mt-1 block">0</span>
+              </button>
+              <button type="button" onclick="bukaPanelSenarai('KAT_W')"
+                class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-left transition">
+                <span class="text-[11px] font-bold text-rose-700 block">W = Wanita</span>
+                <span id="statKatW" class="text-2xl font-extrabold text-rose-900 mt-1 block">0</span>
+              </button>
+              <button type="button" onclick="bukaPanelSenarai('KAT_Y')"
+                class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-left transition">
+                <span class="text-[11px] font-bold text-amber-700 block">Y = Pemuda</span>
+                <span id="statKatY" class="text-2xl font-extrabold text-amber-900 mt-1 block">0</span>
+              </button>
+              <button type="button" onclick="bukaPanelSenarai('KAT_P')"
+                class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-left transition">
+                <span class="text-[11px] font-bold text-emerald-700 block">P = Puteri</span>
+                <span id="statKatP" class="text-2xl font-extrabold text-emerald-900 mt-1 block">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <h2 class="font-bold text-base text-slate-900">Graf Ahli Dalam Selangor & Luar Selangor</h2>
+              <p class="text-xs text-slate-500">Perbandingan ahli (ada No. Ahli) mengikut lokasi — klik bar untuk lihat senarai</p>
+            </div>
+            <div id="bekasGrafAhliLokasi" class="grid grid-cols-2 gap-6 items-end h-44 pt-5 px-4 border-b border-slate-200 mt-3"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80">
+          <div class="mb-4">
+            <h2 class="font-bold text-base text-slate-900">Tarikh Lahir Pengundi</h2>
+            <p class="text-xs text-slate-500">Klik pada angka untuk lihat senarai penuh & butang Jana Kad terus</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="bukaPanelSenarai('LAHIR_HARI_INI')"
+              class="p-4 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-left transition">
+              <span class="text-xs font-bold text-rose-700 block">Hari Ini</span>
+              <span id="statLahirHariIni" class="text-2xl font-extrabold text-rose-900 mt-1 block">0</span>
+            </button>
+            <button type="button" onclick="bukaPanelSenarai('LAHIR_7_HARI')"
+              class="p-4 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-left transition">
+              <span class="text-xs font-bold text-sky-700 block">7 Hari Lagi</span>
+              <span id="statLahir7Hari" class="text-2xl font-extrabold text-sky-900 mt-1 block">0</span>
+            </button>
+            <button type="button" onclick="bukaPanelSenarai('LAHIR_30_HARI')"
+              class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-left transition">
+              <span class="text-xs font-bold text-indigo-700 block">30 Hari Lagi</span>
+              <span id="statLahir30Hari" class="text-2xl font-extrabold text-indigo-900 mt-1 block">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">Kalendar Hari Lahir Pengundi</h2>
+              <p class="text-xs text-slate-500">Pilih bulan atau klik tarikh untuk senarai penuh dan Jana Kad</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="tukarBulanKalendar(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold">←</button>
+              <span id="tajukBulanKalendar" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-800 text-sm font-extrabold min-w-[150px] text-center">Bulan</span>
+              <button type="button" onclick="tukarBulanKalendar(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold">→</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500 mb-2">
+            <div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div><div>Aha</div>
+          </div>
+          <div id="gridKalendarBulan" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. TAB KALENDAR ==================== -->
+      <section id="tab-kalendar" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">Kalendar Hari Lahir Pengundi (Grid Setahun)</h2>
+              <p class="text-xs text-slate-500">Klik mana-mana bulan atau tarikh untuk memaparkan senarai penuh & butang Jana Kad</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="tukarTahunKalendarSetahun(-1)"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">←</button>
+              <span id="tajukTahunKalendarSetahun"
+                class="px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 text-xs font-extrabold">2026</span>
+              <button type="button" onclick="tukarTahunKalendarSetahun(1)"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">→</button>
+            </div>
+          </div>
+          <div id="gridKalendarSetahun" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. TAB JANA KAD ==================== -->
+      <section id="tab-jana" class="hidden space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-6 bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
+            <h2 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-3">Maklumat Penerima, Pengirim & Tandatangan</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Pilih Pengundi (Auto Isi Maklumat)</label>
+                <select id="kadPilihPenerima" onchange="isiDariRekodKad()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-medium">
+                  <option value="">-- Pilih pengundi dari senarai --</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Nama Penerima</label>
+                <input id="kadNamaPenerima" type="text" oninput="lukisKadUcapan()" placeholder="Nama penuh penerima"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">No. Ahli (Jika tiada papar -)</label>
+                <input id="kadNoAhli" type="text" oninput="kemasKategoriDariInputKad()" placeholder="-"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Kategori Ahli (Auto dari No. Ahli)</label>
+                <input id="kadKategoriAhli" type="text" oninput="lukisKadUcapan()" placeholder="-"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Cawangan</label>
+                <input id="kadCawangan" type="text" oninput="lukisKadUcapan()" placeholder="Nama cawangan"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Bahagian</label>
+                <input id="kadBahagian" type="text" oninput="lukisKadUcapan()" placeholder="Nama bahagian"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">PDM (Auto dari Tetapan)</label>
+                <input id="kadPdm" type="text" oninput="lukisKadUcapan()" placeholder="TAMAN KENCHANA"
+                  class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/50 font-semibold text-indigo-900" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Ucapan Pada Kad</label>
+                <textarea id="kadUcapan" rows="2" oninput="lukisKadUcapan()"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300">Selamat Menyambut Hari Lahir! Semoga dipanjangkan umur, dimurahkan rezeki dan sentiasa dalam lindungan-Nya.</textarea>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Logo Utama (Tengah Atas Kad)</label>
+                <input type="file" accept="image/*" onchange="muatNaikImejKad(event, 'logoUtama')"
+                  class="w-full text-xs file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Logo Pengirim (Sebelah Organisasi)</label>
+                <input type="file" accept="image/*" onchange="muatNaikImejKad(event, 'logoPengirim')"
+                  class="w-full text-xs file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Pengirim</label>
+                <input id="kadNamaPengirim" type="text" oninput="lukisKadUcapan()" onkeyup="lukisKadUcapan()" onchange="lukisKadUcapan()" placeholder="Contoh: Dato' Ahmad Bin Ali"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Organisasi Pengirim</label>
+                <input id="kadOrganisasiPengirim" type="text" oninput="lukisKadUcapan()" onkeyup="lukisKadUcapan()" onchange="lukisKadUcapan()" placeholder="Contoh: Pusat Khidmat Masyarakat"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="font-bold text-slate-700 text-xs">Tandatangan Pengirim (Lukis Terus atau Choose File)</label>
+                  <button type="button" onclick="padamTandatangan()"
+                    class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">
+                    Padam Tandatangan
+                  </button>
+                </div>
+                <canvas id="kanvasTandatangan" class="w-full h-24 bg-white rounded-xl border border-dashed border-slate-400 cursor-crosshair touch-none"></canvas>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Muat Naik Imej Tandatangan (Choose File):</label>
+                  <input id="inputFailTandatangan" type="file" accept="image/*" onchange="muatNaikImejKad(event, 'tandatanganImej')"
+                    class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:text-slate-800 file:font-bold" />
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                <label class="block font-bold text-emerald-900 text-xs">WhatsApp Kosong (Masukkan No. Telefon untuk Hantar Kad & Teks)</label>
+                <input id="kadNoTel" type="text" placeholder="Contoh: 60123456789 (Kosongkan untuk buka pilihan kenalan WhatsApp)"
+                  class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-sm" />
+                <textarea id="kadTeksWhatsapp" rows="2"
+                  class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs">Assalamualaikum & Salam Sejahtera. Selamat Menyambut Hari Lahir! Ikhlas daripada kami.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-6 space-y-4">
+            <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-900">Pratonton Kad Ucapan</h3>
+                <span class="text-xs font-semibold text-slate-500">Resolusi Tinggi PNG</span>
+              </div>
+
+              <div class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                <canvas id="kanvasKad" width="760" height="500" class="w-full h-auto block"></canvas>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button type="button" onclick="muatTurunKadPng()"
+                  class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+                  Muat Turun PNG Kad
+                </button>
+                <button type="button" onclick="hantarKeWhatsapp()"
+                  class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                  Hantar WhatsApp + Teks
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. TAB TETAPAN ==================== -->
+      <section id="tab-tetapan" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">Tetapan PDM & Organisasi</h2>
+              <p class="text-xs text-slate-500">Nama PDM yang dimasukkan di sini akan dibaca secara automatik pada sistem dan kad ucapan</p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Senarai PDM Tersimpan</label>
+                <select id="tetapanPilihPdmTersimpan" onchange="pilihPdmDariSenaraiTetapan()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-slate-50"></select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama PDM Aktif / PDM Baharu</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="inputPdmTetapan" type="text" placeholder="Contoh: TAMAN KENCHANA"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase" />
+                  <button type="button" onclick="tambahPdmBaharu()"
+                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold whitespace-nowrap">
+                    + Masuk PDM Baharu
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" onclick="simpanTetapanPdm()"
+                class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                Simpan & Guna PDM Ini Pada Sistem & Kad
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">Import CSV & Pengurusan Data</h2>
+              <p class="text-xs text-slate-500">Muat naik senarai pengundi CSV atau kosongkan data contoh/lama</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-3">
+              <label class="block text-xs font-bold text-slate-700">Pilih Fail CSV Pengundi</label>
+              <input id="inputFailCsv" type="file" accept=".csv,text/csv" onchange="prosesFailCsv(event)"
+                class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-indigo-600 file:text-white file:font-bold" />
+              <p class="text-[11px] text-slate-500">Menyokong lajur: Nama, No KP, No Ahli (G/W/Y/P), Tarikh Lahir, Alamat, Negeri, Cawangan, Bahagian, PDM, No Telefon.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="muatDataContoh()"
+                class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+                Muat Data Contoh
+              </button>
+              <button type="button" onclick="kosongkanSemuaData()"
+                class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                Kosongkan Fail Contoh / Data Lama
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">Tukar Kata Laluan Akses (Admin & Petugas)</h2>
+              <p class="text-xs text-slate-500">Kemaskini kata laluan sistem — disimpan secara automatik ke storan lokal & awan</p>
+            </div>
+
+            <form onsubmit="simpanKataLaluanBaharu(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Akaun</label>
+                <select id="tetapanPilihPerananKataLaluan" onchange="isiSemulaInputKataLaluanTetapan()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold bg-slate-50">
+                  <option value="ADMIN">Admin (id: admin)</option>
+                  <option value="PETUGAS">Petugas (id: petugas)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan Baharu</label>
+                <input id="inputKataLaluanBaharu" type="password" required
+                  placeholder="Masukkan kata laluan baharu"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sahkan Kata Laluan Baharu</label>
+                <input id="inputSahkanKataLaluanBaharu" type="password" required
+                  placeholder="Taip semula kata laluan baharu"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+
+              <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span id="infoStatusKataLaluan" class="text-xs text-slate-500 font-medium">
+                  Kata laluan aktif akan diguna pakai serta-merta untuk log masuk seterusnya.
+                </span>
+                <button type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow transition">
+                  Simpan Kata Laluan Baharu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PANEL SISI KANAN -->
+  <div id="latarPanelSisi" onclick="tutupPanelSenarai()" class="fixed inset-0 bg-slate-900/50 z-40 hidden"></div>
+  <aside id="panelSisiSenarai"
+    class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+      <div>
+        <h3 id="tajukPanelSisi" class="font-extrabold text-base text-slate-900">Senarai Pengundi</h3>
+        <p id="subtajukPanelSisi" class="text-xs text-slate-500 mt-0.5">0 rekod dijumpai</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="cetakSenaraiPanelSisi()"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          Print
+        </button>
+        <button type="button" onclick="tutupPanelSenarai()"
+          class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+          Tutup ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="p-3 border-b border-slate-200 bg-white">
+      <input id="carianPanelSisi" type="text" oninput="tapisDalamPanelSisi()"
+        placeholder="Tapis nama, no ahli atau alamat dalam senarai ini..."
+        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    </div>
+
+    <div id="kandunganPanelSisi" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+  </aside>
+
+  <script>
+    const KUNCI_STORAN = "sistem_pengundi_kad_v1";
+    const KUNCI_SESI_AKSES = "sesi_akses_portal_v1";
+    const AKAUN_SISTEM = {
+      ADMIN: { id: "admin", pass: "admin123", label: "Admin (Akses Penuh)" },
+      PETUGAS: { id: "petugas", pass: "petugas123", label: "Petugas (Operasi)" },
+      PELAYAR: { id: "pelayar", pass: "", label: "Pelayar Biasa (Read Only)" }
+    };
+    const NAMA_BULAN = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+    const NAMA_BULAN_PENUH = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+
+    const keadaan = {
+      rekod: [],
+      pdmAktif: "TAMAN KENCHANA",
+      senaraiPdm: ["TAMAN KENCHANA", "TAMAN KENCANA", "PANDAN INDAH"],
+      bulanKalendar: new Date().getMonth(),
+      tahunKalendar: new Date().getFullYear(),
+      senaraiPanelSemasa: [],
+      tajukPanelSemasa: "",
+      userIdAwan: "",
+      awanAktif: false
+    };
+
+    const asetKad = {
+      logoUtama: null,
+      logoPengirim: null,
+      tandatanganImej: null,
+      adaLukisanTandatangan: false
+    };
+
+    let kanvasTandatanganSedia = false;
+
+    function paparNotifikasi(teks, jenis = "info") {
+      const el = document.getElementById("kotakNotifikasi");
+      if (!el) return;
+      el.textContent = teks;
+      el.className = "mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-xl text-sm font-semibold border ";
+      if (jenis === "ralat") {
+        el.className += "bg-rose-50 text-rose-800 border-rose-200";
+      } else if (jenis === "berjaya") {
+        el.className += "bg-emerald-50 text-emerald-800 border-emerald-200";
+      } else {
+        el.className += "bg-indigo-50 text-indigo-800 border-indigo-200";
+      }
+      el.classList.remove("hidden");
+      clearTimeout(window._masaNotif);
+      window._masaNotif = setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function simpanStoran() {
+      try {
+        localStorage.setItem(KUNCI_STORAN, JSON.stringify({
+          rekod: keadaan.rekod,
+          pdmAktif: keadaan.pdmAktif,
+          senaraiPdm: keadaan.senaraiPdm,
+          kataLaluanAkses: {
+            ADMIN: AKAUN_SISTEM.ADMIN.pass,
+            PETUGAS: AKAUN_SISTEM.PETUGAS.pass
+          }
+        }));
+      } catch (e) {
+        console.warn("Ralat simpan storan:", e);
+      }
+      if (typeof window._simpanKeFirestore === "function") {
+        window._simpanKeFirestore();
+      }
+    }
+
+    function segerakKeAwanManual() {
+      if (typeof window._simpanKeFirestore === "function" && keadaan.awanAktif) {
+        window._simpanKeFirestore(true);
+      } else {
+        paparNotifikasi("Data disimpan di storan lokal. Konfigurasi awan akan aktif automatik apabila tersedia.", "info");
+      }
+    }
+
+    function janaRekodContoh() {
+      const hariIni = new Date();
+      const formatIso = (d) => {
+        const thn = d.getFullYear();
+        const bln = String(d.getMonth() + 1).padStart(2, "0");
+        const hr = String(d.getDate()).padStart(2, "0");
+        return `${thn}-${bln}-${hr}`;
+      };
+      const tambahHari = (n) => {
+        const d = new Date(hariIni);
+        d.setDate(d.getDate() + n);
+        return formatIso(d);
+      };
+
+      return [
+        {
+          nama: "Aiman Hakim Bin Roslan",
+          noKp: "951216-14-5521",
+          noAhli: "Y00102",
+          kategori: "Y",
+          tarikhLahir: tambahHari(0),
+          alamat: "No. 12, Jalan Kenchana 4, Taman Kenchana",
+          negeri: "Selangor",
+          namaCawangan: "Taman Kenchana",
+          namaBahagian: "Pandan",
+          pdm: "TAMAN KENCHANA",
+          tel: "60123456701"
+        },
+        {
+          nama: "Noraini Binti Mahmud",
+          noKp: "821216-10-5122",
+          noAhli: "W00215",
+          kategori: "W",
+          tarikhLahir: tambahHari(0),
+          alamat: "No. 8, Jalan Kencana 2, Taman Kencana",
+          negeri: "Selangor",
+          namaCawangan: "Taman Kencana",
+          namaBahagian: "Pandan",
+          pdm: "TAMAN KENCHANA",
+          tel: "60123456702"
+        },
+        {
+          nama: "Zulkifli Bin Hassan",
+          noKp: "740519-10-5233",
+          noAhli: "G00308",
+          kategori: "G",
+          tarikhLahir: tambahHari(4),
+          alamat: "Lot 19, Jalan Ampang",
+          negeri: "Wilayah Persekutuan Kuala Lumpur",
+          namaCawangan: "Ampang Jaya",
+          namaBahagian: "Ampang",
+          pdm: "TAMAN KENCHANA",
+          tel: "60123456703"
+        },
+        {
+          nama: "Nurul Izzah Binti Azman",
+          noKp: "010820-14-0412",
+          noAhli: "P00119",
+          kategori: "P",
+          tarikhLahir: tambahHari(15),
+          alamat: "No. 25, Presint 9",
+          negeri: "Putrajaya",
+          namaCawangan: "Presint 9",
+          namaBahagian: "Putrajaya",
+          pdm: "TAMAN KENCHANA",
+          tel: "60123456704"
+        },
+        {
+          nama: "Harith Iskandar Bin Bakar",
+          noKp: "880311-01-5678",
+          noAhli: "",
+          kategori: "",
+          tarikhLahir: "1988-03-11",
+          alamat: "No. 41, Jalan Skudai",
+          negeri: "Johor",
+          namaCawangan: "Skudai",
+          namaBahagian: "Pulai",
+          pdm: "PANDAN INDAH",
+          tel: "60123456705"
+        },
+        {
+          nama: "Faridah Binti Ismail",
+          noKp: "790724-03-5110",
+          noAhli: "W00490",
+          kategori: "W",
+          tarikhLahir: "1979-07-24",
+          alamat: "Kampung Kubang Kerian",
+          negeri: "Kelantan",
+          namaCawangan: "Kubang Kerian",
+          namaBahagian: "Kubang Kerian",
+          pdm: "PANDAN INDAH",
+          tel: "60123456706"
+        }
+      ];
+    }
+
+    function muatStoran() {
+      try {
+        const mentah = localStorage.getItem(KUNCI_STORAN);
+        if (mentah) {
+          const data = JSON.parse(mentah);
+          if (data.kataLaluanAkses) {
+            if (data.kataLaluanAkses.ADMIN) AKAUN_SISTEM.ADMIN.pass = String(data.kataLaluanAkses.ADMIN);
+            if (data.kataLaluanAkses.PETUGAS) AKAUN_SISTEM.PETUGAS.pass = String(data.kataLaluanAkses.PETUGAS);
+          }
+          if (Array.isArray(data.rekod)) keadaan.rekod = data.rekod;
+          if (data.pdmAktif) keadaan.pdmAktif = String(data.pdmAktif).toUpperCase();
+          if (Array.isArray(data.senaraiPdm) && data.senaraiPdm.length > 0) {
+            keadaan.senaraiPdm = Array.from(new Set(data.senaraiPdm.map((p) => String(p).toUpperCase())));
+          }
+          return;
+        }
+      } catch (e) {
+        console.warn("Ralat baca storan:", e);
+      }
+      keadaan.rekod = janaRekodContoh();
+    }
+
+    function adaNoAhli(r) {
+      const val = String(r?.noAhli || "").trim();
+      if (!val || val === "-") return false;
+      const lower = val.toLowerCase();
+      return lower !== "tiada" && lower !== "null" && lower !== "na" && lower !== "n/a" && lower !== "none";
+    }
+
+    function kesanKategoriAhli(r) {
+      if (!adaNoAhli(r)) return "";
+      const noAhli = String(r?.noAhli || "").trim().toUpperCase();
+      const kat = String(r?.kategori || "").trim().toUpperCase();
+      const nama = String(r?.nama || "").trim().toUpperCase();
+      const lajurTambahan = Array.isArray(r?.lajurCsv)
+        ? r.lajurCsv.map((s) => String(s || "").trim().toUpperCase()).filter(Boolean)
+        : [];
+
+      const adalahNamaLelaki = /\b(BIN|A\/L|MOHD|MUHAMMAD|MOHAMAD|AHMAD|ABDUL|HAJI|HJ|DATO|DATUK|TAN SRI|ENCIK|EN)\b/.test(nama);
+      const adalahNamaPerempuan = /\b(BINTI|BT|A\/P|NUR|SITI|NOR|WAN|SHARIFAH|PUTERI|PUTRI|AISHAH|AISYAH|FARAH|ZAINAB|AMINAH)\b/.test(nama);
+
+      const teksGabungKat = `${kat} ${lajurTambahan.join(" ")}`;
+      if (/\bPUTERI\b/.test(teksGabungKat) || kat.includes("PUTERI")) {
+        return adalahNamaLelaki && !adalahNamaPerempuan ? "Y" : "P";
+      }
+      if (/\bPEMUDA\b/.test(teksGabungKat) || kat.includes("PEMUDA")) return "Y";
+      if (/\bWANITA\b/.test(teksGabungKat) || kat.includes("WANITA")) return "W";
+      if (/\bCAWANGAN\b/.test(teksGabungKat) || kat.includes("CAWANGAN")) return "G";
+
+      const semakKodKhusus = (teks, huruf) => {
+        if (!teks) return false;
+        if (teks === huruf) return true;
+        const polaAwal = new RegExp(`^${huruf}(?:[\\s\\-_\\/\\d]|$)`);
+        const polaAkhir = new RegExp(`(?:[\\s\\-_\\/\\d]|^)${huruf}$`);
+        const polaBersebelahan = new RegExp(`(?:^|[\\s\\-_\\/])${huruf}\\d|\\d${huruf}(?:$|[\\s\\-_\\/])`);
+        return polaAwal.test(teks) || polaAkhir.test(teks) || polaBersebelahan.test(teks);
+      };
+
+      const bolehJadiPuteri = !adalahNamaLelaki || adalahNamaPerempuan;
+
+      for (const teks of [noAhli, kat]) {
+        if (!teks) continue;
+        if (semakKodKhusus(teks, "P") && bolehJadiPuteri) return "P";
+        if (semakKodKhusus(teks, "Y")) return "Y";
+        if (semakKodKhusus(teks, "W")) return "W";
+        if (semakKodKhusus(teks, "G")) return "G";
+      }
+
+      const nilaiPengecualian = new Set(
+        [r?.nama, r?.noKp, r?.tarikhLahir, r?.alamat, r?.negeri, r?.tel, r?.namaCawangan, r?.namaBahagian, r?.pdm]
+          .map((v) => String(v || "").trim().toUpperCase())
+          .filter(Boolean)
+      );
+
+      for (const nilai of lajurTambahan) {
+        if (!nilai || nilaiPengecualian.has(nilai)) continue;
+        if (semakKodKhusus(nilai, "P") && bolehJadiPuteri) return "P";
+        if (semakKodKhusus(nilai, "Y")) return "Y";
+        if (semakKodKhusus(nilai, "W")) return "W";
+      }
+
+      return "G";
+    }
+
+    function labelKategoriPenuh(kod) {
+      const peta = {
+        G: "G - Cawangan",
+        W: "W - Wanita",
+        Y: "Y - Pemuda",
+        P: "P - Puteri"
+      };
+      return peta[kod] || "-";
+    }
+
+    function adalahDalamSelangor(r) {
+      const negeriRaw = String(r?.negeri || "").trim().toUpperCase();
+      const alamatRaw = String(r?.alamat || "").trim().toUpperCase();
+
+      const nilaiPengecualian = new Set(
+        [r?.nama, r?.noKp, r?.noAhli, r?.kategori, r?.tarikhLahir, r?.tel, r?.namaCawangan, r?.namaBahagian, r?.pdm]
+          .map((v) => String(v || "").trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const lajurLokasiTambahan = Array.isArray(r?.lajurCsv)
+        ? r.lajurCsv
+            .map((s) => String(s || "").trim().toUpperCase())
+            .filter((v) => v && !nilaiPengecualian.has(v))
+            .join(" ")
+        : "";
+
+      const adaKataKunci = (teks, kw) => {
+        if (!teks || !kw) return false;
+        const terlepas = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const pola = new RegExp(`(?:^|[^A-Z0-9])${terlepas}(?:$|[^A-Z0-9])`);
+        return pola.test(teks);
+      };
+
+      const luarKeywords = [
+        "WILAYAH PERSEKUTUAN PUTRAJAYA",
+        "PUTRAJAYA",
+        "PUTRA JAYA",
+        "LABUAN",
+        "SABAH",
+        "SARAWAK",
+        "PERLIS",
+        "KEDAH",
+        "PAHANG",
+        "KELANTAN",
+        "TERENGGANU",
+        "PERAK",
+        "PULAU PINANG",
+        "PENANG",
+        "MELAKA",
+        "JOHOR",
+        "NEGERI SEMBILAN",
+        "N. SEMBILAN",
+        "N9"
+      ];
+
+      const dalamKeywords = [
+        "SELANGOR",
+        "WILAYAH PERSEKUTUAN KUALA LUMPUR",
+        "WPKL",
+        "KUALA LUMPUR",
+        "TAMAN KENCHANA",
+        "TAMAN KENCANA",
+        "KENCHANA",
+        "KENCANA",
+        "PANDAN INDAH"
+      ];
+
+      const teksUtama = `${negeriRaw} ${alamatRaw}`.trim();
+
+      if (negeriRaw) {
+        for (const kw of luarKeywords) {
+          if (adaKataKunci(negeriRaw, kw)) return false;
+        }
+        for (const kw of dalamKeywords) {
+          if (adaKataKunci(negeriRaw, kw)) return true;
+        }
+      }
+
+      if (teksUtama) {
+        for (const kw of luarKeywords) {
+          if (adaKataKunci(teksUtama, kw)) return false;
+        }
+        for (const kw of dalamKeywords) {
+          if (adaKataKunci(teksUtama, kw)) return true;
+        }
+      }
+
+      if (lajurLokasiTambahan) {
+        for (const kw of luarKeywords) {
+          if (adaKataKunci(lajurLokasiTambahan, kw)) return false;
+        }
+        for (const kw of dalamKeywords) {
+          if (adaKataKunci(lajurLokasiTambahan, kw)) return true;
+        }
+      }
+
+      return false;
+    }
+
+    function huraikanTarikhLahir(tarikhStr) {
+      if (!tarikhStr) return null;
+      const bersih = String(tarikhStr).trim();
+
+      let m = bersih.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        return { tahun: parseInt(m[1], 10), bulan: parseInt(m[2], 10) - 1, hari: parseInt(m[3], 10) };
+      }
+
+      m = bersih.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+      if (m) {
+        let thn = parseInt(m[3], 10);
+        if (thn < 100) thn += thn > 35 ? 1900 : 2000;
+        return { tahun: thn, bulan: parseInt(m[2], 10) - 1, hari: parseInt(m[1], 10) };
+      }
+
+      const d = new Date(bersih);
+      if (!Number.isNaN(d.getTime())) {
+        return { tahun: d.getFullYear(), bulan: d.getMonth(), hari: d.getDate() };
+      }
+      return null;
+    }
+
+    function kiraHariKeHariLahirBerikutnya(tarikhStr) {
+      const info = huraikanTarikhLahir(tarikhStr);
+      if (!info) return null;
+      const kini = new Date();
+      const hariIniMula = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate());
+      let calon = new Date(hariIniMula.getFullYear(), info.bulan, info.hari);
+      if (calon < hariIniMula) {
+        calon = new Date(hariIniMula.getFullYear() + 1, info.bulan, info.hari);
+      }
+      const bezaMs = calon.getTime() - hariIniMula.getTime();
+      return Math.round(bezaMs / (1000 * 60 * 60 * 24));
+    }
+
+    function senaraiTapisanUtama() {
+      const q = (document.getElementById("inputCarian")?.value || "").trim().toLowerCase();
+      const pdmFilter = document.getElementById("pilihPdmAtas")?.value || "SEMUA";
+
+      return keadaan.rekod.filter((r) => {
+        if (pdmFilter && pdmFilter !== "SEMUA") {
+          const pdmRekod = String(r.pdm || "").trim().toUpperCase();
+          if (pdmRekod !== pdmFilter.toUpperCase()) return false;
+        }
+        if (!q) return true;
+        const gabung = `${r.nama || ""} ${r.noKp || ""} ${r.noAhli || ""} ${r.namaCawangan || ""} ${r.namaBahagian || ""} ${r.alamat || ""} ${r.negeri || ""} ${r.pdm || ""}`.toLowerCase();
+        return gabung.includes(q);
+      });
+    }
+
+    function selaraskanLabelPdm() {
+      const pdm = (keadaan.pdmAktif || "TAMAN KENCHANA").toUpperCase();
+      keadaan.pdmAktif = pdm;
+      if (!keadaan.senaraiPdm.includes(pdm)) {
+        keadaan.senaraiPdm.unshift(pdm);
+      }
+
+      const labelSide = document.getElementById("labelPdmSidebar");
+      if (labelSide) labelSide.textContent = `PDM: ${pdm}`;
+
+      const badge = document.getElementById("badgePdmAktif");
+      if (badge) badge.textContent = `PDM Kad: ${pdm}`;
+
+      const inpTetapan = document.getElementById("inputPdmTetapan");
+      if (inpTetapan && document.activeElement !== inpTetapan) {
+        inpTetapan.value = pdm;
+      }
+
+      const kadPdm = document.getElementById("kadPdm");
+      if (kadPdm && !kadPdm.dataset.diubahManual) {
+        kadPdm.value = pdm;
+      }
+
+      const selAtas = document.getElementById("pilihPdmAtas");
+      if (selAtas) {
+        const nilaiSemasa = selAtas.value || "SEMUA";
+        const pdmDariRekod = keadaan.rekod.map((r) => String(r.pdm || "").trim().toUpperCase()).filter(Boolean);
+        const semuaPilihan = Array.from(new Set([...keadaan.senaraiPdm, ...pdmDariRekod]));
+        selAtas.innerHTML = `<option value="SEMUA">SEMUA PDM</option>` + semuaPilihan.map((p) => `<option value="${p}">${p}</option>`).join("");
+        selAtas.value = Array.from(selAtas.options).some((o) => o.value === nilaiSemasa) ? nilaiSemasa : "SEMUA";
+      }
+
+      const selTetapan = document.getElementById("tetapanPilihPdmTersimpan");
+      if (selTetapan) {
+        selTetapan.innerHTML = keadaan.senaraiPdm.map((p) => `<option value="${p}">${p}</option>`).join("");
+        selTetapan.value = pdm;
+      }
+    }
+
+    function tukarPdmDariAtas() {
+      const sel = document.getElementById("pilihPdmAtas");
+      if (sel && sel.value !== "SEMUA") {
+        keadaan.pdmAktif = sel.value.toUpperCase();
+        simpanStoran();
+      }
+      kemasKiniSemuaPaparan();
+    }
+
+    function pilihPdmDariSenaraiTetapan() {
+      const sel = document.getElementById("tetapanPilihPdmTersimpan");
+      const inp = document.getElementById("inputPdmTetapan");
+      if (sel && inp) {
+        inp.value = sel.value;
+      }
+    }
+
+    function tambahPdmBaharu() {
+      const inp = document.getElementById("inputPdmTetapan");
+      const namaPdm = (inp?.value || "").trim().toUpperCase();
+      if (!namaPdm) {
+        paparNotifikasi("Sila masukkan nama PDM baharu terlebih dahulu.", "ralat");
+        return;
+      }
+      if (!keadaan.senaraiPdm.includes(namaPdm)) {
+        keadaan.senaraiPdm.unshift(namaPdm);
+      }
+      keadaan.pdmAktif = namaPdm;
+      const kadPdm = document.getElementById("kadPdm");
+      if (kadPdm) {
+        delete kadPdm.dataset.diubahManual;
+        kadPdm.value = namaPdm;
+      }
+      simpanStoran();
+      kemasKiniSemuaPaparan();
+      lukisKadUcapan();
+      paparNotifikasi(`PDM baharu "${namaPdm}" telah ditambah dan diaktifkan.`, "berjaya");
+    }
+
+    function simpanTetapanPdm() {
+      const inp = document.getElementById("inputPdmTetapan");
+      const namaPdm = (inp?.value || keadaan.pdmAktif || "TAMAN KENCHANA").trim().toUpperCase();
+      if (!keadaan.senaraiPdm.includes(namaPdm)) {
+        keadaan.senaraiPdm.unshift(namaPdm);
+      }
+      keadaan.pdmAktif = namaPdm;
+      const kadPdm = document.getElementById("kadPdm");
+      if (kadPdm) {
+        delete kadPdm.dataset.diubahManual;
+        kadPdm.value = namaPdm;
+      }
+      simpanStoran();
+      kemasKiniSemuaPaparan();
+      lukisKadUcapan();
+      paparNotifikasi(`Tetapan PDM "${namaPdm}" berjaya disimpan.`, "berjaya");
+    }
+
+    function pecahBarisCsv(baris, pemisah) {
+      const hasil = [];
+      let semasa = "";
+      let dalamPetikan = false;
+      for (let i = 0; i < baris.length; i++) {
+        const ch = baris[i];
+        if (ch === '"') {
+          if (dalamPetikan && baris[i + 1] === '"') {
+            semasa += '"';
+            i++;
+          } else {
+            dalamPetikan = !dalamPetikan;
+          }
+        } else if (ch === pemisah && !dalamPetikan) {
+          hasil.push(semasa.trim());
+          semasa = "";
+        } else {
+          semasa += ch;
+        }
+      }
+      hasil.push(semasa.trim());
+      return hasil;
+    }
+
+    function prosesFailCsv(event) {
+      const fail = event?.target?.files?.[0];
+      if (!fail) return;
+
+      const pembaca = new FileReader();
+      pembaca.onload = (e) => {
+        try {
+          let teks = String(e.target?.result || "").replace(/^\uFEFF/, "");
+          const barisSemua = teks.split(/\r?\n/).filter((b) => b.trim() !== "");
+          if (barisSemua.length < 2) {
+            paparNotifikasi("Fail CSV kosong atau tidak mempunyai data.", "ralat");
+            return;
+          }
+
+          const barisPertama = barisSemua[0];
+          const kiraKoma = (barisPertama.match(/,/g) || []).length;
+          const kiraTitikKoma = (barisPertama.match(/;/g) || []).length;
+          const pemisah = kiraTitikKoma > kiraKoma ? ";" : ",";
+
+          const kepala = pecahBarisCsv(barisPertama, pemisah).map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+          const cariIndeks = (senaraiKunci) => {
+            for (const kunci of senaraiKunci) {
+              const idx = kepala.findIndex((h) => h === kunci || h.includes(kunci));
+              if (idx !== -1) return idx;
+            }
+            return -1;
+          };
+
+          const iNama = cariIndeks(["nama", "name", "penama", "pengundi"]);
+          const iNoKp = cariIndeks(["nokp", "kp", "ic", "nric", "kadpengenalan"]);
+          const iNoAhli = cariIndeks(["noahli", "nomborahli", "nokeahlian", "keahlian", "ahli"]);
+          const iKategori = cariIndeks(["kategori", "sayap", "jenisahli", "kod"]);
+          const iLahir = cariIndeks(["tarikhlahir", "lahir", "dob", "birthdate"]);
+          const iAlamat = cariIndeks(["alamat", "address", "jalan", "taman"]);
+          const iNegeri = cariIndeks(["negeri", "state", "wilayah"]);
+          const iCawangan = cariIndeks(["cawangan", "branch"]);
+          const iBahagian = cariIndeks(["bahagian", "parlimen", "division"]);
+          const iPdm = cariIndeks(["pdm", "lokaliti"]);
+          const iTel = cariIndeks(["tel", "telefon", "phone", "hp", "nohp", "whatsapp"]);
+
+          const rekodBaru = [];
+          for (let i = 1; i < barisSemua.length; i++) {
+            const sel = pecahBarisCsv(barisSemua[i], pemisah);
+            if (sel.every((s) => !s)) continue;
+
+            const ambil = (idx) => (idx >= 0 && idx < sel.length ? sel[idx] : "");
+            const nama = ambil(iNama) || sel[0] || "";
+            if (!nama) continue;
+
+            const pdmRekod = (ambil(iPdm) || keadaan.pdmAktif || "TAMAN KENCHANA").toUpperCase();
+            if (!keadaan.senaraiPdm.includes(pdmRekod)) {
+              keadaan.senaraiPdm.push(pdmRekod);
+            }
+
+            rekodBaru.push({
+              nama,
+              noKp: ambil(iNoKp),
+              noAhli: ambil(iNoAhli),
+              kategori: ambil(iKategori),
+              tarikhLahir: ambil(iLahir),
+              alamat: ambil(iAlamat),
+              negeri: ambil(iNegeri),
+              namaCawangan: ambil(iCawangan),
+              namaBahagian: ambil(iBahagian),
+              pdm: pdmRekod,
+              tel: ambil(iTel),
+              lajurCsv: sel
+            });
+          }
+
+          keadaan.rekod = rekodBaru;
+          simpanStoran();
+          kemasKiniSemuaPaparan();
+          paparNotifikasi(`Berjaya mengimport ${rekodBaru.length} rekod pengundi daripada CSV.`, "berjaya");
+        } catch (err) {
+          console.error("Ralat proses CSV:", err);
+          paparNotifikasi("Gagal memproses fail CSV. Pastikan format fail sah.", "ralat");
+        }
+        event.target.value = "";
+      };
+      pembaca.readAsText(fail);
+    }
+
+    function muatDataContoh() {
+      keadaan.rekod = janaRekodContoh();
+      simpanStoran();
+      kemasKiniSemuaPaparan();
+      paparNotifikasi("Data contoh telah dimuatkan semula.", "info");
+    }
+
+    function kosongkanSemuaData() {
+      keadaan.rekod = [];
+      simpanStoran();
+      kemasKiniSemuaPaparan();
+      paparNotifikasi("Semua data contoh / rekod lama telah dikosongkan. Sila import fail CSV anda.", "info");
+    }
+
+    function bukaTab(namaTab) {
+      const senaraiTab = ["dashboard", "kalendar", "jana", "tetapan"];
+      senaraiTab.forEach((t) => {
+        const sek = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`menu-${t}`);
+        if (sek) {
+          sek.classList.toggle("hidden", t !== namaTab);
+        }
+        if (btn) {
+          if (t === namaTab) {
+            btn.className = "menu-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-indigo-600 text-white whitespace-nowrap transition";
+          } else {
+            btn.className = "menu-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white whitespace-nowrap transition";
+          }
+        }
+      });
+
+      if (namaTab === "kalendar") {
+        lukisKalendarSetahun();
+      } else if (namaTab === "jana") {
+        isiDropdownPenerimaKad();
+        selaraskanLabelPdm();
+        sediaKanKanvasTandatangan();
+        lukisKadUcapan();
+      } else if (namaTab === "tetapan") {
+        selaraskanLabelPdm();
+        isiSemulaInputKataLaluanTetapan();
+      }
+    }
+
+    function lukisGrafAhliLokasi(ahliDalam, ahliLuar) {
+      const bekas = document.getElementById("bekasGrafAhliLokasi");
+      if (!bekas) return;
+      const maks = Math.max(ahliDalam, ahliLuar, 1);
+      const tinggiDalam = Math.max(10, Math.round((ahliDalam / maks) * 100));
+      const tinggiLuar = Math.max(10, Math.round((ahliLuar / maks) * 100));
+
+      bekas.innerHTML = `
+        <button type="button" onclick="bukaPanelSenarai('AHLI_DALAM_SELANGOR')" class="flex flex-col items-center justify-end h-full group focus:outline-none">
+          <span class="text-xs font-extrabold text-teal-700 mb-1.5">${ahliDalam}</span>
+          <div style="height: ${tinggiDalam}%" class="w-16 sm:w-20 rounded-t-xl bg-teal-500 group-hover:bg-teal-600 transition-all shadow-sm"></div>
+          <span class="text-xs font-bold text-slate-700 mt-2">Ahli Dalam Selangor</span>
+        </button>
+        <button type="button" onclick="bukaPanelSenarai('AHLI_LUAR_SELANGOR')" class="flex flex-col items-center justify-end h-full group focus:outline-none">
+          <span class="text-xs font-extrabold text-orange-600 mb-1.5">${ahliLuar}</span>
+          <div style="height: ${tinggiLuar}%" class="w-16 sm:w-20 rounded-t-xl bg-orange-500 group-hover:bg-orange-600 transition-all shadow-sm"></div>
+          <span class="text-xs font-bold text-slate-700 mt-2">Ahli Luar Selangor</span>
+        </button>
+      `;
+    }
+
+    function lukisKalendarBulanDashboard(senarai) {
+      const grid = document.getElementById("gridKalendarBulan");
+      const tajuk = document.getElementById("tajukBulanKalendar");
+      if (!grid || !tajuk) return;
+
+      const tahun = keadaan.tahunKalendar;
+      const bulan = keadaan.bulanKalendar;
+      tajuk.textContent = `${NAMA_BULAN_PENUH[bulan]} ${tahun}`;
+
+      const petaHari = {};
+      senarai.forEach((r) => {
+        const info = huraikanTarikhLahir(r.tarikhLahir);
+        if (info && info.bulan === bulan) {
+          if (!petaHari[info.hari]) petaHari[info.hari] = [];
+          petaHari[info.hari].push(r);
+        }
+      });
+
+      const hariPertama = new Date(tahun, bulan, 1).getDay();
+      const anjakan = (hariPertama + 6) % 7;
+      const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
+      const kini = new Date();
+
+      let html = "";
+      for (let i = 0; i < anjakan; i++) {
+        html += `<div class="h-16 rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
+      }
+
+      for (let hr = 1; hr <= jumlahHari; hr++) {
+        const senaraiHr = petaHari[hr] || [];
+        const adaLahir = senaraiHr.length > 0;
+        const adalahHariIni = kini.getDate() === hr && kini.getMonth() === bulan && kini.getFullYear() === tahun;
+        const kunciTarikh = `TARIKH:${bulan + 1}:${hr}`;
+
+        html += `
+          <button type="button" onclick="bukaPanelSenarai('${kunciTarikh}')"
+            class="h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between transition ${
+              adaLahir
+                ? "bg-indigo-50 border-indigo-300 hover:bg-indigo-100"
+                : adalahHariIni
+                ? "bg-amber-50 border-amber-300 hover:bg-amber-100"
+                : "bg-white border-slate-200 hover:bg-slate-50"
+            }">
+            <span class="text-xs font-extrabold ${adalahHariIni ? "text-amber-700" : "text-slate-700"}">${hr}</span>
+            ${
+              adaLahir
+                ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white self-start">${senaraiHr.length} lahir</span>`
+                : `<span class="text-[10px] text-slate-300">-</span>`
+            }
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function lukisKalendarSetahun() {
+      const grid = document.getElementById("gridKalendarSetahun");
+      const tajukTahun = document.getElementById("tajukTahunKalendarSetahun");
+      if (!grid) return;
+
+      const tahun = keadaan.tahunKalendar;
+      if (tajukTahun) tajukTahun.textContent = String(tahun);
+
+      const senarai = senaraiTapisanUtama();
+      const petaBulanHari = Array.from({ length: 12 }, () => ({}));
+
+      senarai.forEach((r) => {
+        const info = huraikanTarikhLahir(r.tarikhLahir);
+        if (info && info.bulan >= 0 && info.bulan < 12) {
+          if (!petaBulanHari[info.bulan][info.hari]) {
+            petaBulanHari[info.bulan][info.hari] = [];
+          }
+          petaBulanHari[info.bulan][info.hari].push(r);
+        }
+      });
+
+      grid.innerHTML = NAMA_BULAN_PENUH.map((namaBln, idxBln) => {
+        const petaHr = petaBulanHari[idxBln];
+        const jumlahBulan = Object.values(petaHr).reduce((acc, arr) => acc + arr.length, 0);
+        const hariPertama = new Date(tahun, idxBln, 1).getDay();
+        const anjakan = (hariPertama + 6) % 7;
+        const jumlahHari = new Date(tahun, idxBln + 1, 0).getDate();
+
+        let selHari = "";
+        for (let i = 0; i < anjakan; i++) {
+          selHari += `<div class="h-7 rounded bg-slate-50"></div>`;
+        }
+
+        for (let hr = 1; hr <= jumlahHari; hr++) {
+          const senaraiHr = petaHr[hr] || [];
+          const ada = senaraiHr.length > 0;
+          selHari += `
+            <button type="button" onclick="bukaPanelSenarai('TARIKH:${idxBln + 1}:${hr}')"
+              title="${hr} ${namaBln}: ${senaraiHr.length} hari lahir"
+              class="h-7 rounded text-[11px] font-bold flex flex-col items-center justify-center border transition ${
+                ada
+                  ? "bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700"
+                  : "bg-white text-slate-600 border-slate-100 hover:bg-slate-100"
+              }">
+              <span>${hr}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="bukaPanelSenarai('BULAN:${idxBln + 1}')"
+                class="font-extrabold text-sm text-slate-900 hover:text-indigo-600 transition text-left">
+                ${namaBln}
+              </button>
+              <button type="button" onclick="bukaPanelSenarai('BULAN:${idxBln + 1}')"
+                class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">
+                ${jumlahBulan} lahir
+              </button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+              <div>I</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div><div>A</div>
+            </div>
+            <div class="grid grid-cols-7 gap-1">
+              ${selHari}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function tukarBulanKalendar(delta) {
+      let bln = keadaan.bulanKalendar + delta;
+      if (bln < 0) {
+        bln = 11;
+        keadaan.tahunKalendar -= 1;
+      } else if (bln > 11) {
+        bln = 0;
+        keadaan.tahunKalendar += 1;
+      }
+      keadaan.bulanKalendar = bln;
+      kemasKiniSemuaPaparan();
+    }
+
+    function tukarTahunKalendarSetahun(delta) {
+      keadaan.tahunKalendar += delta;
+      lukisKalendarSetahun();
+    }
+
+    function kemasKiniSemuaPaparan() {
+      selaraskanLabelPdm();
+      const senarai = senaraiTapisanUtama();
+
+      const dalamSelangor = senarai.filter((r) => adalahDalamSelangor(r));
+      const luarSelangor = senarai.filter((r) => !adalahDalamSelangor(r));
+
+      const semuaAhli = senarai.filter((r) => adaNoAhli(r));
+      const ahliDalam = semuaAhli.filter((r) => adalahDalamSelangor(r));
+      const ahliLuar = semuaAhli.filter((r) => !adalahDalamSelangor(r));
+
+      const katG = semuaAhli.filter((r) => kesanKategoriAhli(r) === "G").length;
+      const katW = semuaAhli.filter((r) => kesanKategoriAhli(r) === "W").length;
+      const katY = semuaAhli.filter((r) => kesanKategoriAhli(r) === "Y").length;
+      const katP = semuaAhli.filter((r) => kesanKategoriAhli(r) === "P").length;
+
+      const lahirHariIni = senarai.filter((r) => kiraHariKeHariLahirBerikutnya(r.tarikhLahir) === 0).length;
+      const lahir7Hari = senarai.filter((r) => {
+        const h = kiraHariKeHariLahirBerikutnya(r.tarikhLahir);
+        return h !== null && h >= 0 && h <= 7;
+      }).length;
+      const lahir30Hari = senarai.filter((r) => {
+        const h = kiraHariKeHariLahirBerikutnya(r.tarikhLahir);
+        return h !== null && h >= 0 && h <= 30;
+      }).length;
+
+      const setTeks = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setTeks("statSemuaPengundi", senarai.length);
+      setTeks("statPecahanDalamSelangor", dalamSelangor.length);
+      setTeks("statPecahanLuarSelangor", luarSelangor.length);
+      setTeks("statSemuaAhli", semuaAhli.length);
+      setTeks("statDalamSelangor", ahliDalam.length);
+      setTeks("statLuarSelangor", ahliLuar.length);
+
+      setTeks("statKatG", katG);
+      setTeks("statKatW", katW);
+      setTeks("statKatY", katY);
+      setTeks("statKatP", katP);
+
+      setTeks("statLahirHariIni", lahirHariIni);
+      setTeks("statLahir7Hari", lahir7Hari);
+      setTeks("statLahir30Hari", lahir30Hari);
+
+      lukisGrafAhliLokasi(ahliDalam.length, ahliLuar.length);
+      lukisKalendarBulanDashboard(senarai);
+      if (!document.getElementById("tab-kalendar")?.classList.contains("hidden")) {
+        lukisKalendarSetahun();
+      }
+      isiDropdownPenerimaKad();
+    }
+
+    function bukaPanelSenarai(jenis) {
+      const senarai = senaraiTapisanUtama();
+      let hasil = [];
+      let tajuk = "Senarai Pengundi";
+
+      if (jenis === "SEMUA_PENGUNDI") {
+        hasil = senarai;
+        tajuk = "Jumlah Semua Pengundi";
+      } else if (jenis === "DALAM_SELANGOR") {
+        hasil = senarai.filter((r) => adalahDalamSelangor(r));
+        tajuk = "Pengundi Dalam Selangor";
+      } else if (jenis === "LUAR_SELANGOR") {
+        hasil = senarai.filter((r) => !adalahDalamSelangor(r));
+        tajuk = "Pengundi Luar Selangor";
+      } else if (jenis === "SEMUA_AHLI") {
+        hasil = senarai.filter((r) => adaNoAhli(r));
+        tajuk = "Jumlah Ahli (Ada No. Ahli)";
+      } else if (jenis === "AHLI_DALAM_SELANGOR") {
+        hasil = senarai.filter((r) => adaNoAhli(r) && adalahDalamSelangor(r));
+        tajuk = "Ahli Dalam Selangor";
+      } else if (jenis === "AHLI_LUAR_SELANGOR") {
+        hasil = senarai.filter((r) => adaNoAhli(r) && !adalahDalamSelangor(r));
+        tajuk = "Ahli Luar Selangor";
+      } else if (jenis.startsWith("KAT_")) {
+        const kod = jenis.replace("KAT_", "");
+        hasil = senarai.filter((r) => adaNoAhli(r) && kesanKategoriAhli(r) === kod);
+        tajuk = `Ahli Kategori ${labelKategoriPenuh(kod)}`;
+      } else if (jenis === "LAHIR_HARI_INI") {
+        hasil = senarai.filter((r) => kiraHariKeHariLahirBerikutnya(r.tarikhLahir) === 0);
+        tajuk = "Hari Lahir Hari Ini";
+      } else if (jenis === "LAHIR_7_HARI") {
+        hasil = senarai.filter((r) => {
+          const h = kiraHariKeHariLahirBerikutnya(r.tarikhLahir);
+          return h !== null && h >= 0 && h <= 7;
+        });
+        tajuk = "Hari Lahir Dalam 7 Hari Lagi";
+      } else if (jenis === "LAHIR_30_HARI") {
+        hasil = senarai.filter((r) => {
+          const h = kiraHariKeHariLahirBerikutnya(r.tarikhLahir);
+          return h !== null && h >= 0 && h <= 30;
+        });
+        tajuk = "Hari Lahir Dalam 30 Hari Lagi";
+      } else if (jenis.startsWith("TARIKH:")) {
+        const [, blnStr, hrStr] = jenis.split(":");
+        const blnIdx = parseInt(blnStr, 10) - 1;
+        const hrNum = parseInt(hrStr, 10);
+        hasil = senarai.filter((r) => {
+          const info = huraikanTarikhLahir(r.tarikhLahir);
+          return info && info.bulan === blnIdx && info.hari === hrNum;
+        });
+        tajuk = `Hari Lahir ${hrNum} ${NAMA_BULAN_PENUH[blnIdx] || ""}`;
+      } else if (jenis.startsWith("BULAN:")) {
+        const blnIdx = parseInt(jenis.replace("BULAN:", ""), 10) - 1;
+        hasil = senarai.filter((r) => {
+          const info = huraikanTarikhLahir(r.tarikhLahir);
+          return info && info.bulan === blnIdx;
+        });
+        tajuk = `Hari Lahir Bulan ${NAMA_BULAN_PENUH[blnIdx] || ""}`;
+      }
+
+      keadaan.senaraiPanelSemasa = hasil;
+      keadaan.tajukPanelSemasa = tajuk;
+
+      const tajukEl = document.getElementById("tajukPanelSisi");
+      const carianEl = document.getElementById("carianPanelSisi");
+      if (tajukEl) tajukEl.textContent = tajuk;
+      if (carianEl) carianEl.value = "";
+
+      lukisItemPanelSisi(hasil);
+
+      const latar = document.getElementById("latarPanelSisi");
+      const panel = document.getElementById("panelSisiSenarai");
+      if (latar) latar.classList.remove("hidden");
+      if (panel) panel.classList.remove("translate-x-full");
+    }
+
+    function tutupPanelSenarai() {
+      const latar = document.getElementById("latarPanelSisi");
+      const panel = document.getElementById("panelSisiSenarai");
+      if (latar) latar.classList.add("hidden");
+      if (panel) panel.classList.add("translate-x-full");
+    }
+
+    function tapisDalamPanelSisi() {
+      const q = (document.getElementById("carianPanelSisi")?.value || "").trim().toLowerCase();
+      const disaring = keadaan.senaraiPanelSemasa.filter((r) => {
+        if (!q) return true;
+        return `${r.nama || ""} ${r.noKp || ""} ${r.noAhli || ""} ${r.alamat || ""} ${r.negeri || ""} ${r.tel || ""}`.toLowerCase().includes(q);
+      });
+      lukisItemPanelSisi(disaring);
+    }
+
+    function lukisItemPanelSisi(senarai) {
+      const bekas = document.getElementById("kandunganPanelSisi");
+      const sub = document.getElementById("subtajukPanelSisi");
+      if (!bekas) return;
+      if (sub) sub.textContent = `${senarai.length} rekod dijumpai`;
+
+      if (!senarai.length) {
+        bekas.innerHTML = `<div class="p-8 text-center text-sm text-slate-400 font-medium">Tiada rekod padanan dijumpai.</div>`;
+        return;
+      }
+
+      const peranan = sessionStorage.getItem(KUNCI_SESI_AKSES) || "";
+      const bolehJanaKad = peranan !== "PELAYAR";
+
+      bekas.innerHTML = senarai.map((r) => {
+        const adaAhli = adaNoAhli(r);
+        const noAhliPaparan = adaAhli ? r.noAhli : "-";
+        const kodKat = adaAhli ? kesanKategoriAhli(r) : "";
+        const katPaparan = adaAhli ? labelKategoriPenuh(kodKat) : "-";
+        const lokasiLabel = adalahDalamSelangor(r) ? "Dalam Selangor" : "Luar Selangor";
+        const noKpPaparan = r.noKp || "-";
+        const noTelPaparan = r.tel || "-";
+        const cawanganPaparan = r.namaCawangan || "-";
+        const bahagianPaparan = r.namaBahagian || "-";
+
+        const indeksSebenar = keadaan.rekod.indexOf(r);
+        const encoded = encodeURIComponent(JSON.stringify({
+          nama: r.nama || "",
+          noAhli: noAhliPaparan,
+          kategori: katPaparan,
+          cawangan: r.namaCawangan || "",
+          bahagian: r.namaBahagian || "",
+          pdm: r.pdm || keadaan.pdmAktif,
+          tel: r.tel || "",
+          indeks: indeksSebenar
+        }));
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-bold text-sm text-slate-900">${r.nama || "-"}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${r.alamat || "-"}${r.negeri ? ` • ${r.negeri}` : ""}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                lokasiLabel === "Dalam Selangor" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+              }">${lokasiLabel}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100">
+              <div><span class="font-bold text-slate-500">No. KP:</span> ${noKpPaparan}</div>
+              <div><span class="font-bold text-slate-500">No. Tel:</span> ${noTelPaparan}</div>
+              <div><span class="font-bold text-slate-500">No. Ahli:</span> ${noAhliPaparan}</div>
+              <div><span class="font-bold text-slate-500">Kategori:</span> ${katPaparan}</div>
+              <div><span class="font-bold text-slate-500">Cawangan:</span> ${cawanganPaparan}</div>
+              <div><span class="font-bold text-slate-500">Bahagian:</span> ${bahagianPaparan}</div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[11px] text-slate-500">Lahir: <strong class="text-slate-700">${r.tarikhLahir || "-"}</strong></span>
+              ${
+                bolehJanaKad
+                  ? `<button type="button" onclick="bukaJanaKadDariRekod('${encoded}')"
+                      class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                      Jana Kad →
+                    </button>`
+                  : `<span class="text-[11px] text-slate-400 font-semibold">Lihat Sahaja</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function cetakSenaraiPanelSisi() {
+      // Ambil senarai yang sedang dipaparkan (mengambil kira carian dalam panel jika ada)
+      const q = (document.getElementById("carianPanelSisi")?.value || "").trim().toLowerCase();
+      const senaraiCetak = (keadaan.senaraiPanelSemasa || []).filter((r) => {
+        if (!q) return true;
+        return `${r.nama || ""} ${r.noKp || ""} ${r.noAhli || ""} ${r.alamat || ""} ${r.negeri || ""} ${r.tel || ""}`.toLowerCase().includes(q);
+      });
+
+      const tajuk = document.getElementById("tajukPanelSisi")?.textContent || keadaan.tajukPanelSemasa || "Senarai Pengundi";
+      const pdm = keadaan.pdmAktif || "TAMAN KENCHANA";
+
+      const barisHtml = senaraiCetak.map((r, i) => {
+        const adaAhli = adaNoAhli(r);
+        const noAhliPaparan = adaAhli ? r.noAhli : "-";
+        const katPaparan = adaAhli ? labelKategoriPenuh(kesanKategoriAhli(r)) : "-";
+        const lokasiPaparan = adalahDalamSelangor(r) ? "Dalam Selangor" : "Luar Selangor";
+        const cawanganPaparan = r.namaCawangan || "-";
+        const bahagianPaparan = r.namaBahagian || "-";
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${r.nama || "-"}</strong></td>
+            <td>${r.noKp || "-"}</td>
+            <td>${r.tel || "-"}</td>
+            <td>${noAhliPaparan}</td>
+            <td>${katPaparan}</td>
+            <td>${cawanganPaparan}</td>
+            <td>${bahagianPaparan}</td>
+            <td>${lokasiPaparan}</td>
+            <td>${r.alamat || "-"}${r.negeri ? `, ${r.negeri}` : ""}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const tetingkapCetak = window.open("", "_blank", "width=960,height=680");
+      if (!tetingkapCetak) {
+        paparNotifikasi("Popup pelayar disekat. Sila benarkan popup untuk mencetak senarai.", "ralat");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${tajuk} - ${pdm}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 24px; color: #0f172a; }
+            h1 { font-size: 18px; margin: 0 0 4px 0; }
+            p { font-size: 12px; color: #475569; margin: 0 0 16px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 11px; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+            th { background: #f1f5f9; font-weight: 700; }
+            @media print { button { display: none; } }
+          </style>
+        </head>
+        <body>
+          <h1>${tajuk}</h1>
+          <p>PDM: <strong>${pdm}</strong> &nbsp;|&nbsp; Jumlah Rekod: <strong>${senaraiCetak.length}</strong></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Bil</th>
+                <th>Nama</th>
+                <th>No. KP</th>
+                <th>No. Tel</th>
+                <th>No. Ahli</th>
+                <th>Kategori</th>
+                <th>Cawangan</th>
+                <th>Bahagian</th>
+                <th>Lokasi</th>
+                <th>Alamat / Negeri</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${barisHtml || `<tr><td colspan="10">Tiada rekod untuk dicetak.</td></tr>`}
+            </tbody>
+          </table>
+          <script>
+            window.onload = function() {
+              window.print();
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
+    function bukaJanaKadDariRekod(encodedData) {
+      try {
+        const data = JSON.parse(decodeURIComponent(encodedData));
+        tutupPanelSenarai();
+        bukaTab("jana");
+
+        const sel = document.getElementById("kadPilihPenerima");
+        if (sel && typeof data.indeks === "number" && data.indeks >= 0) {
+          sel.value = String(data.indeks);
+        }
+
+        const inpNama = document.getElementById("kadNamaPenerima");
+        const inpNoAhli = document.getElementById("kadNoAhli");
+        const inpKat = document.getElementById("kadKategoriAhli");
+        const inpCaw = document.getElementById("kadCawangan");
+        const inpBah = document.getElementById("kadBahagian");
+        const inpPdm = document.getElementById("kadPdm");
+        const inpTel = document.getElementById("kadNoTel");
+
+        const noAhliBersih = data.noAhli && data.noAhli !== "-" ? data.noAhli : "-";
+        const katBersih = data.kategori && data.kategori !== "-" ? data.kategori : "-";
+
+        if (inpNama) inpNama.value = data.nama || "";
+        if (inpNoAhli) inpNoAhli.value = noAhliBersih;
+        if (inpKat) inpKat.value = katBersih;
+        if (inpCaw) inpCaw.value = data.cawangan || "";
+        if (inpBah) inpBah.value = data.bahagian || "";
+        if (inpPdm) inpPdm.value = data.pdm || keadaan.pdmAktif;
+        if (inpTel) inpTel.value = data.tel || "";
+
+        lukisKadUcapan();
+      } catch (e) {
+        console.warn("Ralat buka Jana Kad:", e);
+      }
+    }
+
+    function isiDropdownPenerimaKad() {
+      const sel = document.getElementById("kadPilihPenerima");
+      if (!sel) return;
+      const semasa = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih pengundi dari senarai --</option>` +
+        keadaan.rekod.map((r, idx) => {
+          const noAhliInfo = adaNoAhli(r) ? ` (${r.noAhli})` : " (-)";
+          return `<option value="${idx}">${r.nama}${noAhliInfo}</option>`;
+        }).join("");
+      if (semasa) sel.value = semasa;
+    }
+
+    function kemasKategoriDariInputKad() {
+      const inpNoAhli = document.getElementById("kadNoAhli");
+      const inpKat = document.getElementById("kadKategoriAhli");
+      const inpNama = document.getElementById("kadNamaPenerima");
+      if (!inpNoAhli || !inpKat) return;
+
+      const noAhliRaw = (inpNoAhli.value || "").trim();
+      if (!noAhliRaw || noAhliRaw === "-") {
+        inpKat.value = "-";
+        lukisKadUcapan();
+        return;
+      }
+
+      const kod = kesanKategoriAhli({
+        nama: inpNama?.value || "",
+        noAhli: noAhliRaw,
+        kategori: noAhliRaw
+      });
+      inpKat.value = labelKategoriPenuh(kod);
+      lukisKadUcapan();
+    }
+
+    function isiDariRekodKad() {
+      const sel = document.getElementById("kadPilihPenerima");
+      if (!sel) return;
+      const idx = parseInt(sel.value, 10);
+      const r = keadaan.rekod[idx];
+      if (!r) return;
+
+      const adaAhli = adaNoAhli(r);
+      const kod = adaAhli ? kesanKategoriAhli(r) : "";
+
+      const inpNama = document.getElementById("kadNamaPenerima");
+      const inpNoAhli = document.getElementById("kadNoAhli");
+      const inpKat = document.getElementById("kadKategoriAhli");
+      const inpCaw = document.getElementById("kadCawangan");
+      const inpBah = document.getElementById("kadBahagian");
+      const inpPdm = document.getElementById("kadPdm");
+      const inpTel = document.getElementById("kadNoTel");
+
+      if (inpNama) inpNama.value = r.nama || "";
+      if (inpNoAhli) inpNoAhli.value = adaAhli ? r.noAhli : "-";
+      if (inpKat) inpKat.value = adaAhli ? labelKategoriPenuh(kod) : "-";
+      if (inpCaw) inpCaw.value = r.namaCawangan || "";
+      if (inpBah) inpBah.value = r.namaBahagian || "";
+      if (inpPdm) inpPdm.value = r.pdm || keadaan.pdmAktif;
+      if (inpTel) inpTel.value = r.tel || "";
+
+      lukisKadUcapan();
+    }
+
+    function muatNaikImejKad(event, kunciAset) {
+      const fail = event?.target?.files?.[0];
+      if (!fail) return;
+      const pembaca = new FileReader();
+      pembaca.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          asetKad[kunciAset] = img;
+          if (kunciAset === "tandatanganImej") {
+            asetKad.adaLukisanTandatangan = false;
+          }
+          lukisKadUcapan();
+        };
+        img.src = e.target?.result;
+      };
+      pembaca.readAsDataURL(fail);
+    }
+
+    function sediaKanKanvasTandatangan() {
+      const canvas = document.getElementById("kanvasTandatangan");
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height))) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+
+      if (kanvasTandatanganSedia) return;
+      kanvasTandatanganSedia = true;
+
+      const ctx = canvas.getContext("2d");
+      let melukis = false;
+      let xAkhir = 0;
+      let yAkhir = 0;
+
+      const dapatKoordinat = (evt) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - r.left) / r.width) * canvas.width,
+          y: ((clientY - r.top) / r.height) * canvas.height
+        };
+      };
+
+      const mulaLukis = (evt) => {
+        evt.preventDefault();
+        const pt = dapatKoordinat(evt);
+        melukis = true;
+        xAkhir = pt.x;
+        yAkhir = pt.y;
+        asetKad.tandatanganImej = null;
+        asetKad.adaLukisanTandatangan = true;
+      };
+
+      const gerakLukis = (evt) => {
+        if (!melukis) return;
+        evt.preventDefault();
+        const pt = dapatKoordinat(evt);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(xAkhir, yAkhir);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        xAkhir = pt.x;
+        yAkhir = pt.y;
+        lukisKadUcapan();
+      };
+
+      const tamatLukis = () => {
+        if (!melukis) return;
+        melukis = false;
+        lukisKadUcapan();
+      };
+
+      canvas.addEventListener("mousedown", mulaLukis);
+      canvas.addEventListener("mousemove", gerakLukis);
+      window.addEventListener("mouseup", tamatLukis);
+      canvas.addEventListener("touchstart", mulaLukis, { passive: false });
+      canvas.addEventListener("touchmove", gerakLukis, { passive: false });
+      window.addEventListener("touchend", tamatLukis);
+    }
+
+    function padamTandatangan() {
+      const canvas = document.getElementById("kanvasTandatangan");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      const inpFail = document.getElementById("inputFailTandatangan");
+      if (inpFail) inpFail.value = "";
+      asetKad.tandatanganImej = null;
+      asetKad.adaLukisanTandatangan = false;
+      lukisKadUcapan();
+    }
+
+    function bungkusTeksKanvas(ctx, teks, x, y, lebarMaks, tinggiBaris) {
+      const perkataan = String(teks || "").split(/\s+/).filter(Boolean);
+      let baris = "";
+      let ySemasa = y;
+      for (let i = 0; i < perkataan.length; i++) {
+        const cubaan = baris ? `${baris} ${perkataan[i]}` : perkataan[i];
+        if (ctx.measureText(cubaan).width > lebarMaks && baris) {
+          ctx.fillText(baris, x, ySemasa);
+          baris = perkataan[i];
+          ySemasa += tinggiBaris;
+        } else {
+          baris = cubaan;
+        }
+      }
+      if (baris) {
+        ctx.fillText(baris, x, ySemasa);
+        ySemasa += tinggiBaris;
+      }
+      return ySemasa;
+    }
+
+    function lukisKadUcapan() {
+      const canvas = document.getElementById("kanvasKad");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.55, "#1e1b4b");
+      grad.addColorStop(1, "#312e81");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.beginPath();
+      ctx.roundRect(28, 28, w - 56, h - 56, 24);
+      ctx.fill();
+
+      ctx.strokeStyle = "#c7d2fe";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(38, 38, w - 76, h - 76, 18);
+      ctx.stroke();
+
+      let yCursor = 66;
+      if (asetKad.logoUtama) {
+        const logoW = 68;
+        const logoH = 68;
+        ctx.drawImage(asetKad.logoUtama, w / 2 - logoW / 2, yCursor - 10, logoW, logoH);
+        yCursor += 68;
+      } else {
+        ctx.fillStyle = "#4f46e5";
+        ctx.font = "800 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("UCAPAN HARI LAHIR", w / 2, yCursor + 8);
+        yCursor += 28;
+      }
+
+      const namaPenerima = (document.getElementById("kadNamaPenerima")?.value || "NAMA PENERIMA").trim().toUpperCase();
+      const noAhli = (document.getElementById("kadNoAhli")?.value || "-").trim() || "-";
+      const katAhli = (document.getElementById("kadKategoriAhli")?.value || "-").trim() || "-";
+      const cawangan = (document.getElementById("kadCawangan")?.value || "").trim();
+      const bahagian = (document.getElementById("kadBahagian")?.value || "").trim();
+      const pdm = (document.getElementById("kadPdm")?.value || keadaan.pdmAktif || "TAMAN KENCHANA").trim().toUpperCase();
+      const ucapan = (document.getElementById("kadUcapan")?.value || "").trim();
+      const namaPengirim = (document.getElementById("kadNamaPengirim")?.value || "").trim();
+      const orgPengirim = (document.getElementById("kadOrganisasiPengirim")?.value || "").trim();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 24px Inter, sans-serif";
+      ctx.fillText(namaPenerima, w / 2, yCursor + 12);
+      yCursor += 34;
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 12px Inter, sans-serif";
+      const butiranAhli = `No. Ahli: ${noAhli}   •   Kategori: ${katAhli}   •   PDM: ${pdm}`;
+      ctx.fillText(butiranAhli, w / 2, yCursor);
+      yCursor += 18;
+
+      const infoCawBah = [cawangan ? `Cawangan: ${cawangan}` : "", bahagian ? `Bahagian: ${bahagian}` : ""].filter(Boolean).join("   •   ");
+      if (infoCawBah) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "500 11px Inter, sans-serif";
+        ctx.fillText(infoCawBah, w / 2, yCursor);
+        yCursor += 18;
+      }
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "500 14px Inter, sans-serif";
+      bungkusTeksKanvas(ctx, ucapan, w / 2, yCursor + 10, w - 150, 21);
+
+      const yBawah = h - 62;
+      ctx.textAlign = "left";
+      if (asetKad.logoPengirim) {
+        ctx.drawImage(asetKad.logoPengirim, 62, yBawah - 54, 46, 46);
+      }
+
+      const xTeksPengirim = asetKad.logoPengirim ? 118 : 62;
+      if (namaPengirim || orgPengirim) {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 13px Inter, sans-serif";
+        if (namaPengirim) ctx.fillText(namaPengirim, xTeksPengirim, yBawah - 24);
+        ctx.fillStyle = "#4f46e5";
+        ctx.font = "600 12px Inter, sans-serif";
+        if (orgPengirim) ctx.fillText(orgPengirim, xTeksPengirim, yBawah - 6);
+      }
+
+      const kanvasTtd = document.getElementById("kanvasTandatangan");
+      if (asetKad.tandatanganImej) {
+        ctx.drawImage(asetKad.tandatanganImej, w - 210, yBawah - 62, 145, 52);
+      } else if (asetKad.adaLukisanTandatangan && kanvasTtd) {
+        ctx.drawImage(kanvasTtd, w - 210, yBawah - 62, 145, 52);
+      }
+    }
+
+    function muatTurunKadPng() {
+      lukisKadUcapan();
+      const canvas = document.getElementById("kanvasKad");
+      if (!canvas) return;
+      const namaFail = ((document.getElementById("kadNamaPenerima")?.value || "kad_ucapan").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_")) || "kad_ucapan";
+      const link = document.createElement("a");
+      link.download = `${namaFail}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      paparNotifikasi("Kad ucapan PNG berjaya dimuat turun.", "berjaya");
+    }
+
+    function hantarKeWhatsapp() {
+      muatTurunKadPng();
+      const noMentah = (document.getElementById("kadNoTel")?.value || "").replace(/\D/g, "");
+      const teks = (document.getElementById("kadTeksWhatsapp")?.value || "Selamat Menyambut Hari Lahir!").trim();
+      let nombor = noMentah;
+      if (nombor.startsWith("0")) {
+        nombor = "6" + nombor;
+      }
+      const url = nombor
+        ? `https://wa.me/${nombor}?text=${encodeURIComponent(teks)}`
+        : `https://wa.me/?text=${encodeURIComponent(teks)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      muatStoran();
+      selaraskanLabelPdm();
+      kemasKiniSemuaPaparan();
+      isiSemulaInputKataLaluanTetapan();
+      sediaKanKanvasTandatangan();
+      lukisKadUcapan();
+      semakSesiLogMasuk();
+    });
+
+    function isiSemulaInputKataLaluanTetapan() {
+      const inpBaru = document.getElementById("inputKataLaluanBaharu");
+      const inpSah = document.getElementById("inputSahkanKataLaluanBaharu");
+      if (inpBaru) inpBaru.value = "";
+      if (inpSah) inpSah.value = "";
+    }
+
+    function simpanKataLaluanBaharu(evt) {
+      if (evt) evt.preventDefault();
+      if (sessionStorage.getItem(KUNCI_SESI_AKSES) !== "ADMIN") {
+        paparNotifikasi("Hanya Admin dibenarkan menukar kata laluan sistem.", "ralat");
+        return;
+      }
+
+      const peranan = document.getElementById("tetapanPilihPerananKataLaluan")?.value || "ADMIN";
+      const baru = (document.getElementById("inputKataLaluanBaharu")?.value || "").trim();
+      const sah = (document.getElementById("inputSahkanKataLaluanBaharu")?.value || "").trim();
+
+      if (baru.length < 4) {
+        paparNotifikasi("Kata laluan baharu sekurang-kurangnya 4 aksara.", "ralat");
+        return;
+      }
+      if (baru !== sah) {
+        paparNotifikasi("Kata laluan baharu dan pengesahan tidak sepadan.", "ralat");
+        return;
+      }
+
+      if (AKAUN_SISTEM[peranan]) {
+        AKAUN_SISTEM[peranan].pass = baru;
+        simpanStoran();
+        isiSemulaInputKataLaluanTetapan();
+        paparNotifikasi(`Kata laluan untuk ${peranan} berjaya dikemas kini.`, "berjaya");
+      }
+    }
+
+    function kemasPaparanMedanKataLaluan() {
+      const peranan = document.getElementById("pilihPerananLogMasuk")?.value || "ADMIN";
+      const bekasId = document.getElementById("bekasIdPengguna");
+      const bekasPass = document.getElementById("bekasKataLaluan");
+      const infoPelayar = document.getElementById("infoAksesPelayar");
+      const ralat = document.getElementById("ralatLogMasuk");
+      if (ralat) ralat.classList.add("hidden");
+
+      const adalahPelayar = peranan === "PELAYAR";
+      if (bekasId) bekasId.classList.toggle("hidden", adalahPelayar);
+      if (bekasPass) bekasPass.classList.toggle("hidden", adalahPelayar);
+      if (infoPelayar) infoPelayar.classList.toggle("hidden", !adalahPelayar);
+    }
+
+    function prosesLogMasuk(evt) {
+      if (evt) evt.preventDefault();
+      const peranan = document.getElementById("pilihPerananLogMasuk")?.value || "ADMIN";
+      const idInput = (document.getElementById("inputIdLogMasuk")?.value || "").trim().toLowerCase();
+      const passInput = (document.getElementById("inputKataLaluanLogMasuk")?.value || "").trim();
+      const ralat = document.getElementById("ralatLogMasuk");
+
+      if (peranan !== "PELAYAR") {
+        const akaun = AKAUN_SISTEM[peranan];
+        if (!akaun || idInput !== akaun.id || passInput !== akaun.pass) {
+          if (ralat) {
+            ralat.textContent = "ID Pengguna atau Kata Laluan tidak sah. Sila cuba lagi.";
+            ralat.classList.remove("hidden");
+          }
+          return;
+        }
+      }
+
+      if (ralat) ralat.classList.add("hidden");
+      try {
+        sessionStorage.setItem(KUNCI_SESI_AKSES, peranan);
+      } catch (e) {}
+      aktifkanPerananAkses(peranan);
+    }
+
+    function aktifkanPerananAkses(peranan) {
+      const skrin = document.getElementById("skrinLogMasuk");
+      if (skrin) skrin.classList.add("hidden");
+
+      const labelEl = document.getElementById("labelPerananAktif");
+      if (labelEl) {
+        labelEl.textContent = AKAUN_SISTEM[peranan]?.label || peranan;
+      }
+
+      const menuJana = document.getElementById("menu-jana");
+      const menuTetapan = document.getElementById("menu-tetapan");
+
+      if (peranan === "PELAYAR") {
+        if (menuJana) menuJana.classList.add("hidden");
+        if (menuTetapan) menuTetapan.classList.add("hidden");
+        bukaTab("dashboard");
+        paparNotifikasi("Mod Pelayar Biasa (Read Only): Anda hanya boleh melihat paparan maklumat sahaja.", "info");
+      } else if (peranan === "PETUGAS") {
+        if (menuJana) menuJana.classList.remove("hidden");
+        if (menuTetapan) menuTetapan.classList.add("hidden");
+        bukaTab("dashboard");
+      } else {
+        if (menuJana) menuJana.classList.remove("hidden");
+        if (menuTetapan) menuTetapan.classList.remove("hidden");
+        bukaTab("dashboard");
+      }
+
+      const sekTetapan = document.getElementById("tab-tetapan");
+      if (sekTetapan) {
+        sekTetapan.querySelectorAll("input, select, button").forEach((el) => {
+          el.disabled = peranan !== "ADMIN";
+        });
+      }
+    }
+
+    function semakSesiLogMasuk() {
+      let sesi = "";
+      try {
+        sesi = sessionStorage.getItem(KUNCI_SESI_AKSES) || "";
+      } catch (e) {}
+
+      if (sesi && AKAUN_SISTEM[sesi]) {
+        aktifkanPerananAkses(sesi);
+      } else {
+        const skrin = document.getElementById("skrinLogMasuk");
+        if (skrin) skrin.classList.remove("hidden");
+        kemasPaparanMedanKataLaluan();
+      }
+    }
+
+    function logKeluarSistem() {
+      try {
+        sessionStorage.removeItem(KUNCI_SESI_AKSES);
+      } catch (e) {}
+      const inpId = document.getElementById("inputIdLogMasuk");
+      const inpPass = document.getElementById("inputKataLaluanLogMasuk");
+      if (inpId) inpId.value = "";
+      if (inpPass) inpPass.value = "";
+      tutupPanelSenarai();
+      bukaTab("dashboard");
+      const skrin = document.getElementById("skrinLogMasuk");
+      if (skrin) skrin.classList.remove("hidden");
+      kemasPaparanMedanKataLaluan();
+    }
+
+    window.kemasPaparanMedanKataLaluan = kemasPaparanMedanKataLaluan;
+    window.prosesLogMasuk = prosesLogMasuk;
+    window.aktifkanPerananAkses = aktifkanPerananAkses;
+    window.semakSesiLogMasuk = semakSesiLogMasuk;
+    window.logKeluarSistem = logKeluarSistem;
+    window.simpanKataLaluanBaharu = simpanKataLaluanBaharu;
+    window.isiSemulaInputKataLaluanTetapan = isiSemulaInputKataLaluanTetapan;
+    window.bukaTab = bukaTab;
+    window.bukaPanelSenarai = bukaPanelSenarai;
+    window.tutupPanelSenarai = tutupPanelSenarai;
+    window.tapisDalamPanelSisi = tapisDalamPanelSisi;
+    window.cetakSenaraiPanelSisi = cetakSenaraiPanelSisi;
+    window.tukarTahunKalendarSetahun = tukarTahunKalendarSetahun;
+    window.tukarPdmDariAtas = tukarPdmDariAtas;
+    window.pilihPdmDariSenaraiTetapan = pilihPdmDariSenaraiTetapan;
+    window.tambahPdmBaharu = tambahPdmBaharu;
+    window.simpanTetapanPdm = simpanTetapanPdm;
+    window.prosesFailCsv = prosesFailCsv;
+    window.muatDataContoh = muatDataContoh;
+    window.kosongkanSemuaData = kosongkanSemuaData;
+    window.segerakKeAwanManual = segerakKeAwanManual;
+    window.isiDariRekodKad = isiDariRekodKad;
+    window.kemasKategoriDariInputKad = kemasKategoriDariInputKad;
+    window.muatNaikImejKad = muatNaikImejKad;
+    window.padamTandatangan = padamTandatangan;
+    window.lukisKadUcapan = lukisKadUcapan;
+    window.muatTurunKadPng = muatTurunKadPng;
+    window.hantarKeWhatsapp = hantarKeWhatsapp;
+    window.bukaJanaKadDariRekod = bukaJanaKadDariRekod;
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "default-app-id";
+    const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : "";
+    const authToken = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : "";
+
+    async function mulakanAwan() {
+      const badge = document.getElementById("teksStatusAwan");
+      const uidEl = document.getElementById("infoUidAwan");
+      if (!rawConfig) {
+        if (badge) badge.textContent = "Lokal Sedia";
+        return;
+      }
+
+      try {
+        const configObj = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
+        if (!configObj || !configObj.apiKey) return;
+
+        const app = initializeApp(configObj);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (authToken) {
+          await signInWithCustomToken(auth, authToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        keadaan.userIdAwan = user.uid;
+        keadaan.awanAktif = true;
+        if (badge) badge.textContent = "Awan Aktif";
+        if (uidEl) uidEl.textContent = `UID: ${user.uid}`;
+
+        const docRef = doc(db, "artifacts", appId, "users", user.uid, "portalData", "utama");
+
+        window._simpanKeFirestore = async (maklumBerjaya = false) => {
+          if (!keadaan.awanAktif || !auth.currentUser) return;
+          try {
+            const rekodTerhad = keadaan.rekod.slice(0, 1500);
+            await setDoc(docRef, {
+              rekod: rekodTerhad,
+              pdmAktif: keadaan.pdmAktif,
+              senaraiPdm: keadaan.senaraiPdm,
+              kataLaluanAkses: {
+                ADMIN: AKAUN_SISTEM.ADMIN.pass,
+                PETUGAS: AKAUN_SISTEM.PETUGAS.pass
+              },
+              dikemaskiniPada: new Date().toISOString()
+            });
+            if (maklumBerjaya) {
+              paparNotifikasi("Data berjaya diselaraskan ke awan.", "berjaya");
+            }
+          } catch (err) {
+            console.warn("Ralat simpan ke awan:", err);
+          }
+        };
+
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const dataAwan = snap.data();
+          if (dataAwan.kataLaluanAkses) {
+            if (dataAwan.kataLaluanAkses.ADMIN) AKAUN_SISTEM.ADMIN.pass = String(dataAwan.kataLaluanAkses.ADMIN);
+            if (dataAwan.kataLaluanAkses.PETUGAS) AKAUN_SISTEM.PETUGAS.pass = String(dataAwan.kataLaluanAkses.PETUGAS);
+          }
+          if (Array.isArray(dataAwan.rekod) && dataAwan.rekod.length > 0 && keadaan.rekod.length === 0) {
+            keadaan.rekod = dataAwan.rekod;
+          }
+          if (dataAwan.pdmAktif) keadaan.pdmAktif = dataAwan.pdmAktif;
+          if (Array.isArray(dataAwan.senaraiPdm) && dataAwan.senaraiPdm.length > 0) {
+            keadaan.senaraiPdm = dataAwan.senaraiPdm;
+          }
+          kemasKiniSemuaPaparan();
+        }
+      } catch (e) {
+        console.warn("Awan tidak diaktifkan:", e);
+        if (badge) badge.textContent = "Lokal Sedia";
+      }
+    }
+
+    mulakanAwan();
+  </script>
+</body>
+</html>
