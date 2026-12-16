@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Tetapan fon utama dan bayang kad */
     body {
       font-family: 'Inter', sans-serif;
     }
@@ -113,7 +114,7 @@
       <div class="hidden md:block space-y-2">
         <div id="statusAwanBadge" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-300 flex items-center justify-between">
           <span>Status Storan</span>
-          <span id="teksStatusAwan" class="font-bold text-emerald-400">Lokal & Awan Sedia</span>
+          <span id="teksStatusAwan" class="font-bold text-emerald-400">Lokal Sedia</span>
         </div>
         <div class="flex items-center justify-between gap-2">
           <span id="infoUidAwan" class="text-[10px] text-slate-400 truncate">Mod Lokal Sedia</span>
@@ -358,7 +359,7 @@
                 <label class="block font-bold text-slate-700 mb-1">Tema Elegan Kad (4 Pilihan)</label>
                 <select id="kadTemaPilihan" onchange="lukisKadUcapan()"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
-                  <option value="0">1. Diraja Delima & Emas Mewah</option>
+                  <option value="0">1. Delima Merah & Emas Mewah</option>
                   <option value="1">2. Nilam Biru & Emas Anggun</option>
                   <option value="2">3. Zamrud Hijau & Emas Ceria</option>
                   <option value="3">4. Ungu Lembayung & Emas Seri</option>
@@ -384,58 +385,6 @@
               </div>
 
               <div>
-                <label class="block font-bold text-slate-700 mb-1">Pilih Ucapan Menarik (4 Pilihan)</label>
-                <select id="kadPilihanUcapan" onchange="gunaPilihanUcapanKad(this)"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
-                  <option value="0">Ucapan 1: Doa, Kesihatan & Rezeki</option>
-                  <option value="1">Ucapan 2: Semangat, Kejayaan & Bahagia</option>
-                  <option value="2">Ucapan 3: Kasih Sayang & Keberkatan</option>
-                  <option value="3">Ucapan 4: Ceria, Harmoni & Sejahtera</option>
-                </select>
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="block font-bold text-slate-700 mb-1">Ucapan Pada Kad</label>
-                <textarea id="kadUcapan" rows="2" oninput="lukisKadUcapan()"
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300">Selamat Menyambut Hari Lahir! Semoga dipanjangkan umur, dimurahkan rezeki, dikurniakan kesihatan yang baik dan sentiasa dalam lindungan serta rahmat-Nya.</textarea>
-              </div>
-
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Pilihan Ucapan Menarik (4 Templat)</label>
-                <select id="kadPilihanUcapan" onchange="gunaTemplatUcapanKad(this)"
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
-                  <option value="0">Ucapan 1: Doa, Kesihatan & Keberkatan</option>
-                  <option value="1" selected>Ucapan 2: Semangat, Kejayaan & Kebahagiaan</option>
-                  <option value="2">Ucapan 3: Ukhuwah, Kasih Sayang & Kesejahteraan</option>
-                  <option value="3">Ucapan 4: Harapan Baru & Kemakmuran</option>
-                </select>
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="block font-bold text-slate-700 mb-1">Ucapan Pada Kad</label>
-                <textarea id="kadUcapan" rows="2" oninput="lukisKadUcapan()"
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300">Selamat Hari Lahir! Moga setiap langkah diiringi kejayaan, hati sentiasa lapang, dan kebahagiaan kekal mekar bersama insan tersayang.</textarea>
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="block font-bold text-slate-700 mb-1">Pilihan Ucapan Menarik (4 Templat Pantas)</label>
-                <select id="kadTemplatUcapan" onchange="gunaTemplatUcapanKad(this)"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-medium text-slate-800">
-                  <option value="">-- Pilih ucapan menarik atau edit sendiri di bawah --</option>
-                  <option value="0">Ucapan 1: Doa Kesejahteraan & Keberkatan</option>
-                  <option value="1">Ucapan 2: Semangat, Kejayaan & Kebahagiaan</option>
-                  <option value="2">Ucapan 3: Penghargaan & Ukhuwah Berpanjangan</option>
-                  <option value="3">Ucapan 4: Ceria, Sihat & Penuh Inspirasi</option>
-                </select>
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="block font-bold text-slate-700 mb-1">Ucapan Pada Kad</label>
-                <textarea id="kadUcapan" rows="2" oninput="lukisKadUcapan()"
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300">Selamat Menyambut Hari Lahir! Semoga dipanjangkan umur, dimurahkan rezeki dan sentiasa dalam lindungan-Nya.</textarea>
-              </div>
-
-              <div>
                 <label class="block font-bold text-slate-700 mb-1">Logo Utama (Tengah Atas Kad)</label>
                 <input type="file" accept="image/*" onchange="muatNaikImejKad(event, 'logoUtama')"
                   class="w-full text-xs file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
@@ -449,13 +398,13 @@
 
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Nama Pengirim</label>
-                <input id="kadNamaPengirim" type="text" oninput="lukisKadUcapan()" onkeyup="lukisKadUcapan()" onchange="lukisKadUcapan()" placeholder="Contoh: Dato' Ahmad Bin Ali"
+                <input id="kadNamaPengirim" type="text" oninput="lukisKadUcapan()" placeholder="Contoh: Dato' Ahmad Bin Ali"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
               </div>
 
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Nama Organisasi Pengirim</label>
-                <input id="kadOrganisasiPengirim" type="text" oninput="lukisKadUcapan()" onkeyup="lukisKadUcapan()" onchange="lukisKadUcapan()" placeholder="Contoh: Pusat Khidmat Masyarakat"
+                <input id="kadOrganisasiPengirim" type="text" oninput="lukisKadUcapan()" placeholder="Contoh: Pusat Khidmat Masyarakat"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
               </div>
 
@@ -548,13 +497,13 @@
 
           <div class="bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
             <div>
-              <h2 class="font-bold text-lg text-slate-900">Import CSV & Pengurusan Data</h2>
-              <p class="text-xs text-slate-500">Muat naik senarai pengundi CSV atau kosongkan data contoh/lama</p>
+              <h2 class="font-bold text-lg text-slate-900">Import CSV, Sandaran JSON & Pengurusan Data</h2>
+              <p class="text-xs text-slate-500">Muat naik senarai pengundi CSV, pulih sandaran JSON, atau kosongkan data contoh/lama</p>
             </div>
 
             <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-3">
               <label class="block text-xs font-bold text-slate-700">Pilih Fail CSV Pengundi</label>
-              <input id="inputFailCsv" type="file" accept=".csv,text/csv" onchange="prosesFailCsv(event)"
+              <input id="inputFailCsv" type="file" accept=".csv,text/csv,*/*" onchange="prosesFailCsv(event)"
                 class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-indigo-600 file:text-white file:font-bold" />
               <p class="text-[11px] text-slate-500">Menyokong lajur: Nama, No KP, No Ahli (G/W/Y/P), Tarikh Lahir, Alamat, Negeri, Cawangan, Bahagian, PDM, No Telefon.</p>
             </div>
@@ -572,22 +521,22 @@
             </div>
 
             <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-xs font-bold text-emerald-900">Sandaran Sistem & Data (JSON)</p>
-                  <p class="text-[11px] text-emerald-700">Muat turun fail <strong>sandaran_pengundi.json</strong> untuk simpanan atau muat naik ke GitHub supaya telefon baca data yang sama.</p>
-                </div>
+              <div>
+                <p class="text-xs font-bold text-emerald-900">Sandaran Sistem & Data (JSON)</p>
+                <p class="text-[11px] text-emerald-700">Muat turun <strong>sandaran_pengundi.json</strong> atau pulihkan sandaran JSON pada peranti ini.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="muatTurunSandaranJson()"
                   class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
                   Muat Turun Sandaran (JSON)
                 </button>
-                <label for="inputFailSandaranJson" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold cursor-pointer">
+                <button type="button" onclick="bukaPemilihSandaranJson()"
+                  class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold">
                   Pulihkan Sandaran (JSON)
-                </label>
-                <input id="inputFailSandaranJson" type="file" accept="*/*" onchange="prosesFailSandaranJson(event)" class="sr-only" />
+                </button>
+                <input id="inputFailSandaranJson" type="file" accept="*/*" onchange="prosesFailSandaranJson(event)" class="hidden" />
               </div>
+              <p id="statusSandaranJson" class="text-[11px] font-semibold text-emerald-800">Status: Sedia untuk eksport atau pulih fail sandaran JSON.</p>
             </div>
 
             <div class="flex flex-wrap gap-2.5 pt-1">
@@ -605,7 +554,7 @@
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl kad-bayang border border-slate-200/80 space-y-4">
             <div>
               <h2 class="font-bold text-lg text-slate-900">Tukar Kata Laluan Akses (Admin & Petugas)</h2>
-              <p class="text-xs text-slate-500">Kemaskini kata laluan sistem — disimpan secara automatik ke storan lokal & awan</p>
+              <p class="text-xs text-slate-500">Kemaskini kata laluan sistem — disimpan secara automatik ke storan lokal</p>
             </div>
 
             <form onsubmit="simpanKataLaluanBaharu(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -679,9 +628,9 @@
   </aside>
 
   <script>
+    // Pemalar kunci storan dan konfigurasi lalai aplikasi
     const KUNCI_STORAN = "sistem_pengundi_kad_v1";
     const KUNCI_SESI_AKSES = "sesi_akses_portal_v1";
-    // Tukar URL ini jika fail CSV di repository GitHub anda mempunyai nama atau lokasi berbeza
     const URL_CSV_GITHUB_LALAI = "./pengundi.csv";
     const URL_JSON_GITHUB_LALAI = "./sandaran_pengundi.json";
     const AKAUN_SISTEM = {
@@ -689,7 +638,6 @@
       PETUGAS: { id: "petugas", pass: "petugas123", label: "Petugas (Operasi)" },
       PELAYAR: { id: "pelayar", pass: "", label: "Pelayar Biasa (Read Only)" }
     };
-    const NAMA_BULAN = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
     const NAMA_BULAN_PENUH = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
 
     const keadaan = {
@@ -700,9 +648,7 @@
       bulanKalendar: new Date().getMonth(),
       tahunKalendar: new Date().getFullYear(),
       senaraiPanelSemasa: [],
-      tajukPanelSemasa: "",
-      userIdAwan: "",
-      awanAktif: false
+      tajukPanelSemasa: ""
     };
 
     const asetKad = {
@@ -711,93 +657,6 @@
       tandatanganImej: null,
       adaLukisanTandatangan: false
     };
-
-    const TEMPLAT_UCAPAN_KAD = [
-      "Selamat Menyambut Hari Lahir! Semoga dipanjangkan umur dalam keberkatan, dikurniakan kesihatan yang baik, serta dimurahkan rezeki.",
-      "Selamat Hari Lahir! Moga setiap langkah diiringi kejayaan, hati sentiasa lapang, dan kebahagiaan kekal mekar bersama insan tersayang.",
-      "Selamat Hari Lahir! Terima kasih atas segala budi dan ukhuwah yang terjalin. Semoga hidup sentiasa dilimpahi rahmat dan kesejahteraan.",
-      "Selamat Menyambut Hari Lahir! Semoga lembaran usia baharu ini membawa sinar harapan, ketenangan jiwa, dan kejayaan berterusan."
-    ];
-
-    const TEMA_KAD = {
-      "1": {
-        bgStart: "#064e3b",
-        bgMid: "#047857",
-        bgEnd: "#0f766e",
-        kadBg: "#fffdf7",
-        bingkai: "#d97706",
-        aksen: "#b45309",
-        teksUtama: "#064e3b",
-        teksSub: "#475569",
-        badgeBg: "#fef3c7",
-        badgeTeks: "#92400e",
-        lencana: "SELAMAT HARI LAHIR"
-      },
-      "2": {
-        bgStart: "#0f172a",
-        bgMid: "#1d4ed8",
-        bgEnd: "#0284c7",
-        kadBg: "#f8fafc",
-        bingkai: "#38bdf8",
-        aksen: "#1d4ed8",
-        teksUtama: "#0f172a",
-        teksSub: "#475569",
-        badgeBg: "#e0f2fe",
-        badgeTeks: "#0369a1",
-        lencana: "UCAPAN HARI LAHIR"
-      },
-      "3": {
-        bgStart: "#881337",
-        bgMid: "#be123c",
-        bgEnd: "#ea580c",
-        kadBg: "#fffafa",
-        bingkai: "#fda4af",
-        aksen: "#be123c",
-        teksUtama: "#4c0519",
-        teksSub: "#57534e",
-        badgeBg: "#ffe4e6",
-        badgeTeks: "#9f1239",
-        lencana: "UCAPAN HARI LAHIR"
-      }
-    };
-
-    function gunaTemplatUcapanKad(sumberEl) {
-      const sel = sumberEl || document.getElementById("kadTemplatUcapan") || document.getElementById("kadPilihanUcapan");
-      const semuaTextarea = document.querySelectorAll("textarea[id='kadUcapan']");
-      if (!sel || !semuaTextarea.length) return;
-      const idx = parseInt(sel.value, 10);
-      if (TEMPLAT_UCAPAN_KAD[idx]) {
-        semuaTextarea.forEach((ta) => {
-          ta.value = TEMPLAT_UCAPAN_KAD[idx];
-        });
-        lukisKadUcapan();
-      }
-    }
-
-    function gunaPilihanUcapanKad(sumberEl) {
-      const sel = sumberEl || document.getElementById("kadPilihanUcapan") || document.getElementById("kadUcapanPilihan");
-      const semuaTextarea = document.querySelectorAll("textarea[id='kadUcapan']");
-      if (!sel || !semuaTextarea.length) return;
-      const idx = parseInt(sel.value, 10);
-      const teksDipilih = (!Number.isNaN(idx) && TEMPLAT_UCAPAN_KAD[idx]) ? TEMPLAT_UCAPAN_KAD[idx] : sel.value;
-      if (teksDipilih) {
-        semuaTextarea.forEach((ta) => {
-          ta.value = teksDipilih;
-        });
-        lukisKadUcapan();
-      }
-    }
-
-    function pilihUcapanDariDropdown(sumberEl) {
-      const sel = sumberEl || document.getElementById("kadUcapanPilihan");
-      const semuaTextarea = document.querySelectorAll("textarea[id='kadUcapan']");
-      if (sel && semuaTextarea.length && sel.value) {
-        semuaTextarea.forEach((ta) => {
-          ta.value = sel.value;
-        });
-        lukisKadUcapan();
-      }
-    }
 
     let kanvasTandatanganSedia = false;
     let sesiPerananMemori = "";
@@ -834,48 +693,65 @@
       } catch (e) {
         console.warn("Ralat simpan storan:", e);
       }
-      if (typeof window._simpanKeFirestore === "function") {
-        window._simpanKeFirestore();
-      }
-    }
-
-    function segerakKeAwanManual() {
-      if (typeof window._simpanKeFirestore === "function" && keadaan.awanAktif) {
-        window._simpanKeFirestore(true);
-      } else {
-        paparNotifikasi("Data disimpan di storan lokal. Konfigurasi awan akan aktif automatik apabila tersedia.", "info");
-      }
     }
 
     function muatTurunSandaranJson() {
       try {
-        const kandunganSandaran = {
-          versi: "1.0",
-          tarikhSandaran: new Date().toISOString(),
+        const dataSandaran = {
+          dieksportPada: new Date().toISOString(),
           pdmAktif: keadaan.pdmAktif,
           senaraiPdm: keadaan.senaraiPdm,
           urlCsvGitHub: keadaan.urlCsvGitHub,
           rekod: keadaan.rekod
         };
-        const teksJson = JSON.stringify(kandunganSandaran, null, 2);
-        const blob = new Blob([teksJson], { type: "application/json;charset=utf-8" });
+        const blob = new Blob([JSON.stringify(dataSandaran, null, 2)], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
-        const pautan = document.createElement("a");
-        pautan.href = url;
-        pautan.download = "sandaran_pengundi.json";
-        document.body.appendChild(pautan);
-        pautan.click();
-        document.body.removeChild(pautan);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "sandaran_pengundi.json";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        paparNotifikasi(`Sandaran JSON (${keadaan.rekod.length} rekod) berjaya dimuat turun sebagai sandaran_pengundi.json.`, "berjaya");
+        setStatusSandaranJson(`Sandaran JSON (${keadaan.rekod.length} rekod) berjaya dimuat turun.`, "berjaya");
+        paparNotifikasi("Fail sandaran_pengundi.json berjaya dimuat turun.", "berjaya");
       } catch (e) {
+        setStatusSandaranJson("Gagal menjana fail sandaran JSON.", "ralat");
         paparNotifikasi("Gagal menjana fail sandaran JSON.", "ralat");
       }
     }
 
+    function setStatusSandaranJson(teks, jenis = "info") {
+      const el = document.getElementById("statusSandaranJson");
+      if (!el) return;
+      el.textContent = `Status: ${teks}`;
+      if (jenis === "ralat") {
+        el.className = "text-[11px] font-bold text-rose-700";
+      } else if (jenis === "berjaya") {
+        el.className = "text-[11px] font-bold text-emerald-800";
+      } else {
+        el.className = "text-[11px] font-semibold text-slate-700";
+      }
+    }
+
+    function bukaPemilihSandaranJson() {
+      const inp = document.getElementById("inputFailSandaranJson");
+      if (!inp) {
+        setStatusSandaranJson("Komponen pemilih fail JSON tidak dijumpai.", "ralat");
+        return;
+      }
+      inp.value = "";
+      setStatusSandaranJson("Membuka pemilih fail pada peranti...", "info");
+      inp.click();
+    }
+
     function gunakanDataSandaranJson(dataJson) {
       if (!dataJson || typeof dataJson !== "object") return false;
-      const senaraiRekod = Array.isArray(dataJson) ? dataJson : (Array.isArray(dataJson.rekod) ? dataJson.rekod : null);
+      const senaraiRekod = Array.isArray(dataJson)
+        ? dataJson
+        : (Array.isArray(dataJson.rekod)
+          ? dataJson.rekod
+          : (Array.isArray(dataJson.data) ? dataJson.data : null));
       if (!senaraiRekod) return false;
 
       keadaan.rekod = senaraiRekod;
@@ -893,19 +769,31 @@
 
     function prosesFailSandaranJson(event) {
       const fail = event?.target?.files?.[0];
-      if (!fail) return;
+      if (!fail) {
+        setStatusSandaranJson("Tiada fail dipilih.", "info");
+        return;
+      }
 
+      setStatusSandaranJson(`Membaca fail "${fail.name}"...`, "info");
       const pembaca = new FileReader();
+      pembaca.onerror = () => {
+        setStatusSandaranJson("Gagal membaca fail dari storan peranti.", "ralat");
+        paparNotifikasi("Gagal membaca fail sandaran JSON.", "ralat");
+      };
       pembaca.onload = (e) => {
         try {
           const teksBersih = String(e.target?.result || "").replace(/^\uFEFF/, "").trim();
           const dataJson = JSON.parse(teksBersih);
           if (!gunakanDataSandaranJson(dataJson)) {
+            setStatusSandaranJson("Struktur fail JSON tidak sepadan dengan sandaran sistem.", "ralat");
             paparNotifikasi("Format fail sandaran JSON tidak sah.", "ralat");
           } else {
-            paparNotifikasi(`Berjaya memulihkan ${keadaan.rekod.length} rekod daripada fail sandaran JSON.`, "berjaya");
+            const msg = `Berjaya memulihkan ${keadaan.rekod.length} rekod daripada "${fail.name}".`;
+            setStatusSandaranJson(msg, "berjaya");
+            paparNotifikasi(msg, "berjaya");
           }
         } catch (err) {
+          setStatusSandaranJson("Fail bukan format JSON yang sah atau rosak.", "ralat");
           paparNotifikasi("Gagal membaca fail JSON. Pastikan fail adalah sandaran yang sah.", "ralat");
         }
         event.target.value = "";
@@ -1123,18 +1011,6 @@
       const negeriRaw = String(r?.negeri || "").trim().toUpperCase();
       const alamatRaw = String(r?.alamat || "").trim().toUpperCase();
 
-      const nilaiPengecualian = new Set(
-        [r?.nama, r?.noKp, r?.noAhli, r?.kategori, r?.tarikhLahir, r?.tel, r?.namaCawangan, r?.namaBahagian, r?.pdm]
-          .map((v) => String(v || "").trim().toUpperCase())
-          .filter(Boolean)
-      );
-      const lajurLokasiTambahan = Array.isArray(r?.lajurCsv)
-        ? r.lajurCsv
-            .map((s) => String(s || "").trim().toUpperCase())
-            .filter((v) => v && !nilaiPengecualian.has(v))
-            .join(" ")
-        : "";
-
       const adaKataKunci = (teks, kw) => {
         if (!teks || !kw) return false;
         const terlepas = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1193,15 +1069,6 @@
         }
         for (const kw of dalamKeywords) {
           if (adaKataKunci(teksUtama, kw)) return true;
-        }
-      }
-
-      if (lajurLokasiTambahan) {
-        for (const kw of luarKeywords) {
-          if (adaKataKunci(lajurLokasiTambahan, kw)) return false;
-        }
-        for (const kw of dalamKeywords) {
-          if (adaKataKunci(lajurLokasiTambahan, kw)) return true;
         }
       }
 
@@ -1385,7 +1252,7 @@
     }
 
     function huraikanTeksCsvKeRekod(teksCsv) {
-      let teks = String(teksCsv || "").replace(/^\uFEFF/, "");
+      const teks = String(teksCsv || "").replace(/^\uFEFF/, "");
       const barisSemua = teks.split(/\r?\n/).filter((b) => b.trim() !== "");
       if (barisSemua.length < 2) {
         return { error: "Fail CSV kosong atau tidak mempunyai data." };
@@ -1539,7 +1406,7 @@
       keadaan.rekod = [];
       simpanStoran();
       kemasKiniSemuaPaparan();
-      paparNotifikasi("Semua data contoh / rekod lama telah dikosongkan. Sila import fail CSV anda.", "info");
+      paparNotifikasi("Semua data contoh / rekod lama telah dikosongkan. Sila import fail CSV atau pulih sandaran JSON.", "info");
     }
 
     function bukaTab(namaTab) {
@@ -2084,30 +1951,6 @@
       }
     }
 
-    function bukaJanaKadDariIndeks(indeks) {
-      const idx = parseInt(indeks, 10);
-      const r = keadaan.rekod[idx];
-      if (!r) {
-        bukaTab("jana");
-        lukisKadUcapan();
-        return;
-      }
-      const adaAhli = adaNoAhli(r);
-      const kod = adaAhli ? kesanKategoriAhli(r) : "";
-      const payload = encodeURIComponent(JSON.stringify({
-        nama: r.nama || "",
-        noAhli: adaAhli ? r.noAhli : "-",
-        kategori: adaAhli ? labelKategoriPenuh(kod) : "-",
-        cawangan: r.namaCawangan || "",
-        bahagian: r.namaBahagian || "",
-        pdm: r.pdm || keadaan.pdmAktif,
-        tel: r.tel || "",
-        indeks: idx
-      }));
-      bukaJanaKadDariRekod(payload);
-    }
-    window.bukaJanaKadDariIndeks = bukaJanaKadDariIndeks;
-
     function isiDropdownPenerimaKad() {
       const sel = document.getElementById("kadPilihPenerima");
       if (!sel) return;
@@ -2169,6 +2012,15 @@
       if (inpTel) inpTel.value = r.tel || "";
 
       lukisKadUcapan();
+    }
+
+    function pilihUcapanDariDropdown(sumberEl) {
+      const sel = sumberEl || document.getElementById("kadUcapanPilihan");
+      const ta = document.getElementById("kadUcapan");
+      if (sel && ta && sel.value) {
+        ta.value = sel.value;
+        lukisKadUcapan();
+      }
     }
 
     function muatNaikImejKad(event, kunciAset) {
@@ -2368,10 +2220,8 @@
       const w = canvas.width;
       const h = canvas.height;
 
-      const pilihTemaEl = document.getElementById("kadTemaPilihan") || document.getElementById("kadTema");
-      const rawTema = pilihTemaEl ? String(pilihTemaEl.value) : "0";
-      const petaIndeks = { "0": 0, "1": 1, "2": 2, "3": 3, "TEMA_1": 0, "TEMA_2": 1, "TEMA_3": 2, "TEMA_4": 3 };
-      const temaIdx = petaIndeks[rawTema] ?? 0;
+      const pilihTemaEl = document.getElementById("kadTemaPilihan");
+      const temaIdx = Math.max(0, Math.min(3, parseInt(pilihTemaEl?.value || "0", 10) || 0));
 
       const senaraiTema = [
         {
@@ -2432,26 +2282,12 @@
       lukisBungaCeria(ctx, 76, h - 92, 15, tema.bungaC, "#fde047");
       lukisBungaCeria(ctx, w - 76, h - 92, 15, tema.bungaA, "#fde047");
 
-      const titikKonfeti = [
-        [135, 76, "#f43f5e"], [w - 135, 76, "#3b82f6"],
-        [62, 220, "#10b981"], [w - 62, 220, "#f59e0b"],
-        [62, 460, "#a855f7"], [w - 62, 460, "#ec4899"],
-        [135, h - 76, "#06b6d4"], [w - 135, h - 76, "#f43f5e"]
-      ];
-      titikKonfeti.forEach(([kx, ky, kw]) => {
-        ctx.fillStyle = kw;
-        ctx.beginPath();
-        ctx.arc(kx, ky, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
       const namaPenerima = (document.getElementById("kadNamaPenerima")?.value || "NAMA PENERIMA").trim().toUpperCase();
       const noAhli = (document.getElementById("kadNoAhli")?.value || "-").trim() || "-";
       const namaCawangan = (document.getElementById("kadCawangan")?.value || "-").trim() || "-";
       const namaBahagian = (document.getElementById("kadBahagian")?.value || "-").trim() || "-";
       const pdm = (keadaan.pdmAktif || document.getElementById("kadPdm")?.value || "TAMAN KENCHANA").trim().toUpperCase();
-      const semuaTextareaUcapan = Array.from(document.querySelectorAll("textarea[id='kadUcapan']"));
-      const ucapan = (semuaTextareaUcapan.find((t) => t.value && t.value.trim())?.value || semuaTextareaUcapan[0]?.value || "").trim();
+      const ucapan = (document.getElementById("kadUcapan")?.value || "").trim();
       const namaPengirim = (document.getElementById("kadNamaPengirim")?.value || "").trim();
       const orgPengirim = (document.getElementById("kadOrganisasiPengirim")?.value || "").trim();
 
@@ -2545,28 +2381,9 @@
       const kanvasTtd = document.getElementById("kanvasTandatangan");
 
       if (asetKad.tandatanganImej) {
-        ctx.save();
-        ctx.strokeStyle = tema.bingkai;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(xTeks - 4, yTandatangan - 2, lebarTtd + 8, tinggiTtd + 4, 8);
-        ctx.stroke();
         ctx.drawImage(asetKad.tandatanganImej, xTeks, yTandatangan, lebarTtd, tinggiTtd);
-        ctx.restore();
       } else if (asetKad.adaLukisanTandatangan && kanvasTtd) {
-        ctx.save();
-        ctx.strokeStyle = tema.bingkai;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.roundRect(xTeks - 4, yTandatangan - 2, lebarTtd + 8, tinggiTtd + 4, 8);
-        ctx.stroke();
         ctx.drawImage(kanvasTtd, xTeks, yTandatangan, lebarTtd, tinggiTtd);
-        ctx.globalAlpha = 0.85;
-        ctx.drawImage(kanvasTtd, xTeks + 1.2, yTandatangan, lebarTtd, tinggiTtd);
-        ctx.drawImage(kanvasTtd, xTeks - 1.2, yTandatangan, lebarTtd, tinggiTtd);
-        ctx.drawImage(kanvasTtd, xTeks, yTandatangan + 1.2, lebarTtd, tinggiTtd);
-        ctx.drawImage(kanvasTtd, xTeks, yTandatangan - 1.2, lebarTtd, tinggiTtd);
-        ctx.restore();
       }
 
       ctx.fillStyle = tema.teksUtama;
@@ -2604,19 +2421,10 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      muatStoran();
-      selaraskanLabelPdm();
-      kemasKiniSemuaPaparan();
-      isiSemulaInputKataLaluanTetapan();
-      sediaKanKanvasTandatangan();
-      lukisKadUcapan();
-      semakSesiLogMasuk();
-      const dariJson = await muatSandaranJsonDariGitHub(true);
-      if (!dariJson) {
-        await muatCsvDariGitHub(keadaan.urlCsvGitHub, true);
-      }
-    });
+    function segerakKeAwanManual() {
+      simpanStoran();
+      paparNotifikasi("Data lokal semasa berjaya disimpan.", "berjaya");
+    }
 
     function isiSemulaInputKataLaluanTetapan() {
       const inpBaru = document.getElementById("inputKataLaluanBaharu");
@@ -2713,7 +2521,6 @@
         }
       }
     }
-    window.prosesLogMasuk = prosesLogMasuk;
 
     function aktifkanPerananAkses(peranan) {
       const perananBersih = String(peranan || "PELAYAR").trim().toUpperCase();
@@ -2795,130 +2602,19 @@
       kemasPaparanMedanKataLaluan();
     }
 
-    window.kemasPaparanMedanKataLaluan = kemasPaparanMedanKataLaluan;
-    window.prosesLogMasuk = prosesLogMasuk;
-    window.aktifkanPerananAkses = aktifkanPerananAkses;
-    window.semakSesiLogMasuk = semakSesiLogMasuk;
-    window.logKeluarSistem = logKeluarSistem;
-    window.simpanKataLaluanBaharu = simpanKataLaluanBaharu;
-    window.isiSemulaInputKataLaluanTetapan = isiSemulaInputKataLaluanTetapan;
-    window.bukaTab = bukaTab;
-    window.bukaPanelSenarai = bukaPanelSenarai;
-    window.tutupPanelSenarai = tutupPanelSenarai;
-    window.tapisDalamPanelSisi = tapisDalamPanelSisi;
-    window.cetakSenaraiPanelSisi = cetakSenaraiPanelSisi;
-    window.tukarTahunKalendarSetahun = tukarTahunKalendarSetahun;
-    window.tukarPdmDariAtas = tukarPdmDariAtas;
-    window.pilihPdmDariSenaraiTetapan = pilihPdmDariSenaraiTetapan;
-    window.tambahPdmBaharu = tambahPdmBaharu;
-    window.simpanTetapanPdm = simpanTetapanPdm;
-    window.prosesFailCsv = prosesFailCsv;
-    window.muatCsvDariGitHub = muatCsvDariGitHub;
-    window.simpanDanMuatCsvGitHub = simpanDanMuatCsvGitHub;
-    window.muatTurunSandaranJson = muatTurunSandaranJson;
-    window.prosesFailSandaranJson = prosesFailSandaranJson;
-    window.muatSandaranJsonDariGitHub = muatSandaranJsonDariGitHub;
-    window.muatDataContoh = muatDataContoh;
-    window.kosongkanSemuaData = kosongkanSemuaData;
-    window.segerakKeAwanManual = segerakKeAwanManual;
-    window.isiDariRekodKad = isiDariRekodKad;
-    window.kemasKategoriDariInputKad = kemasKategoriDariInputKad;
-    window.gunaPilihanUcapanKad = gunaPilihanUcapanKad;
-    window.muatNaikImejKad = muatNaikImejKad;
-    window.padamTandatangan = padamTandatangan;
-    window.lukisKadUcapan = lukisKadUcapan;
-    window.gunaTemplatUcapanKad = gunaTemplatUcapanKad;
-    window.muatTurunKadPng = muatTurunKadPng;
-    window.hantarKeWhatsapp = hantarKeWhatsapp;
-    window.bukaJanaKadDariRekod = bukaJanaKadDariRekod;
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "default-app-id";
-    const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : "";
-    const authToken = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : "";
-
-    async function mulakanAwan() {
-      const badge = document.getElementById("teksStatusAwan");
-      const uidEl = document.getElementById("infoUidAwan");
-      if (!rawConfig) {
-        if (badge) badge.textContent = "Lokal Sedia";
-        return;
+    window.addEventListener("DOMContentLoaded", async () => {
+      muatStoran();
+      selaraskanLabelPdm();
+      kemasKiniSemuaPaparan();
+      isiSemulaInputKataLaluanTetapan();
+      sediaKanKanvasTandatangan();
+      lukisKadUcapan();
+      semakSesiLogMasuk();
+      const dariJson = await muatSandaranJsonDariGitHub(true);
+      if (!dariJson) {
+        await muatCsvDariGitHub(keadaan.urlCsvGitHub, true);
       }
-
-      try {
-        const configObj = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
-        if (!configObj || !configObj.apiKey) return;
-
-        const app = initializeApp(configObj);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        if (authToken) {
-          await signInWithCustomToken(auth, authToken);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        const user = auth.currentUser;
-        if (!user) return;
-
-        keadaan.userIdAwan = user.uid;
-        keadaan.awanAktif = true;
-        if (badge) badge.textContent = "Awan Aktif";
-        if (uidEl) uidEl.textContent = `UID: ${user.uid}`;
-
-        const docRef = doc(db, "artifacts", appId, "users", user.uid, "portalData", "utama");
-
-        window._simpanKeFirestore = async (maklumBerjaya = false) => {
-          if (!keadaan.awanAktif || !auth.currentUser) return;
-          try {
-            const rekodTerhad = keadaan.rekod.slice(0, 1500);
-            await setDoc(docRef, {
-              rekod: rekodTerhad,
-              pdmAktif: keadaan.pdmAktif,
-              senaraiPdm: keadaan.senaraiPdm,
-              kataLaluanAkses: {
-                ADMIN: AKAUN_SISTEM.ADMIN.pass,
-                PETUGAS: AKAUN_SISTEM.PETUGAS.pass
-              },
-              dikemaskiniPada: new Date().toISOString()
-            });
-            if (maklumBerjaya) {
-              paparNotifikasi("Data berjaya diselaraskan ke awan.", "berjaya");
-            }
-          } catch (err) {
-            console.warn("Ralat simpan ke awan:", err);
-          }
-        };
-
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          const dataAwan = snap.data();
-          if (dataAwan.kataLaluanAkses) {
-            if (dataAwan.kataLaluanAkses.ADMIN) AKAUN_SISTEM.ADMIN.pass = String(dataAwan.kataLaluanAkses.ADMIN);
-            if (dataAwan.kataLaluanAkses.PETUGAS) AKAUN_SISTEM.PETUGAS.pass = String(dataAwan.kataLaluanAkses.PETUGAS);
-          }
-          if (Array.isArray(dataAwan.rekod) && dataAwan.rekod.length > 0 && keadaan.rekod.length === 0) {
-            keadaan.rekod = dataAwan.rekod;
-          }
-          if (dataAwan.pdmAktif) keadaan.pdmAktif = dataAwan.pdmAktif;
-          if (Array.isArray(dataAwan.senaraiPdm) && dataAwan.senaraiPdm.length > 0) {
-            keadaan.senaraiPdm = dataAwan.senaraiPdm;
-          }
-          kemasKiniSemuaPaparan();
-        }
-      } catch (e) {
-        console.warn("Awan tidak diaktifkan:", e);
-        if (badge) badge.textContent = "Lokal Sedia";
-      }
-    }
-
-    mulakanAwan();
+    });
   </script>
 </body>
 </html>
