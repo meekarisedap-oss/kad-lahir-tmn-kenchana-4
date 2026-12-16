@@ -2410,7 +2410,45 @@
     function hantarKeWhatsapp() {
       muatTurunKadPng();
       const noMentah = (document.getElementById("kadNoTel")?.value || "").replace(/\D/g, "");
-      const teks = (document.getElementById("kadTeksWhatsapp")?.value || "Selamat Menyambut Hari Lahir!").trim();
+      const namaPenerima = (document.getElementById("kadNamaPenerima")?.value || "").trim();
+      const noAhli = (document.getElementById("kadNoAhli")?.value || "").trim();
+      const cawangan = (document.getElementById("kadCawangan")?.value || "").trim();
+      const bahagian = (document.getElementById("kadBahagian")?.value || "").trim();
+      const pdm = (document.getElementById("kadPdm")?.value || keadaan.pdmAktif || "").trim();
+      const namaPengirim = (document.getElementById("kadNamaPengirim")?.value || "").trim();
+      const orgPengirim = (document.getElementById("kadOrganisasiPengirim")?.value || "").trim();
+      const ucapanKad = (document.getElementById("kadUcapan")?.value || "").trim();
+      const teksKotak = (document.getElementById("kadTeksWhatsapp")?.value || "").trim();
+
+      const ucapanAsas = ucapanKad || teksKotak || "Selamat Menyambut Hari Lahir!";
+      const blokPenerima = [];
+      if (namaPenerima && namaPenerima.toUpperCase() !== "NAMA PENERIMA") {
+        blokPenerima.push(`Kepada: ${namaPenerima}`);
+      }
+      const butiranPenerima = [];
+      if (noAhli && noAhli !== "-") butiranPenerima.push(`No. Ahli: ${noAhli}`);
+      if (cawangan && cawangan !== "-") butiranPenerima.push(`Cawangan: ${cawangan}`);
+      if (bahagian && bahagian !== "-") butiranPenerima.push(`Bahagian: ${bahagian}`);
+      if (pdm) butiranPenerima.push(`PDM: ${pdm}`);
+      if (butiranPenerima.length > 0) {
+        blokPenerima.push(butiranPenerima.join(" | "));
+      }
+
+      const blokPengirim = [];
+      if (namaPengirim || orgPengirim) {
+        const gabunganPengirim = [namaPengirim, orgPengirim].filter(Boolean).join(" - ");
+        blokPengirim.push(`Daripada: ${gabunganPengirim}`);
+      }
+
+      const barisTeks = [ucapanAsas];
+      if (blokPenerima.length > 0) {
+        barisTeks.push(blokPenerima.join("\n"));
+      }
+      if (blokPengirim.length > 0) {
+        barisTeks.push(blokPengirim.join("\n"));
+      }
+      const teks = barisTeks.join("\n\n");
+
       let nombor = noMentah;
       if (nombor.startsWith("0")) {
         nombor = "6" + nombor;
