@@ -627,90 +627,6 @@
     <div id="kandunganPanelSisi" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
   </aside>
 
-  <!-- MODAL EDIT / TAMBAH / PADAM PENGUNDI -->
-  <div id="modalEditPengundi" class="fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-        <h3 id="tajukModalEditPengundi" class="font-extrabold text-base text-slate-900">Edit Rekod Pengundi</h3>
-        <button type="button" onclick="tutupModalEditPengundi()"
-          class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
-          Tutup ✕
-        </button>
-      </div>
-      <form onsubmit="simpanEditPengundi(event)" class="p-5 space-y-3 text-xs">
-        <input type="hidden" id="editIndeksRekod" value="-1" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Nama Penuh *</label>
-            <input id="editNama" type="text" required
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">No. KP</label>
-            <input id="editNoKp" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">No. Telefon</label>
-            <input id="editTel" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">No. Ahli</label>
-            <input id="editNoAhli" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Tarikh Lahir</label>
-            <input id="editTarikhLahir" type="text" placeholder="YYYY-MM-DD"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Cawangan</label>
-            <input id="editCawangan" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Bahagian</label>
-            <input id="editBahagian" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Negeri</label>
-            <input id="editNegeri" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">PDM</label>
-            <input id="editPdm" type="text"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 uppercase" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Alamat</label>
-            <textarea id="editAlamat" rows="2"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
-          </div>
-        </div>
-        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnPadamRekodEdit" onclick="padamRekodDariModal()"
-              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">
-              Padam
-            </button>
-            <button type="button" onclick="sediakanTambahPengundiBaharu()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-              + Tambah Baharu
-            </button>
-          </div>
-          <button type="submit"
-            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
-            Simpan Kemaskini
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
     // Pemalar kunci storan dan konfigurasi lalai aplikasi
     const KUNCI_STORAN = "sistem_pengundi_kad_v1";
@@ -1899,128 +1815,16 @@
               <span class="text-[11px] text-slate-500">Lahir: <strong class="text-slate-700">${r.tarikhLahir || "-"}</strong></span>
               ${
                 bolehJanaKad
-                  ? `<div class="flex items-center gap-1.5">
-                      <button type="button" onclick="bukaModalEditPengundi(${indeksSebenar})"
-                        class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
-                        Edit
-                      </button>
-                      <button type="button" onclick="bukaJanaKadDariRekod('${encoded}')"
-                        class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
-                        Jana Kad →
-                      </button>
-                    </div>`
+                  ? `<button type="button" onclick="bukaJanaKadDariRekod('${encoded}')"
+                      class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                      Jana Kad →
+                    </button>`
                   : `<span class="text-[11px] text-slate-400 font-semibold">Lihat Sahaja</span>`
               }
             </div>
           </div>
         `;
       }).join("");
-    }
-
-    function bukaModalEditPengundi(indeks) {
-      const r = keadaan.rekod[indeks];
-      if (!r) return;
-      document.getElementById("editIndeksRekod").value = String(indeks);
-      document.getElementById("tajukModalEditPengundi").textContent = "Edit Rekod Pengundi";
-      document.getElementById("editNama").value = r.nama || "";
-      document.getElementById("editNoKp").value = r.noKp || "";
-      document.getElementById("editTel").value = r.tel || "";
-      document.getElementById("editNoAhli").value = r.noAhli || "";
-      document.getElementById("editTarikhLahir").value = r.tarikhLahir || "";
-      document.getElementById("editCawangan").value = r.namaCawangan || "";
-      document.getElementById("editBahagian").value = r.namaBahagian || "";
-      document.getElementById("editNegeri").value = r.negeri || "";
-      document.getElementById("editPdm").value = r.pdm || keadaan.pdmAktif || "";
-      document.getElementById("editAlamat").value = r.alamat || "";
-
-      const btnPadam = document.getElementById("btnPadamRekodEdit");
-      if (btnPadam) btnPadam.classList.remove("hidden");
-
-      const modal = document.getElementById("modalEditPengundi");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
-    }
-
-    function sediakanTambahPengundiBaharu() {
-      document.getElementById("editIndeksRekod").value = "-1";
-      document.getElementById("tajukModalEditPengundi").textContent = "Tambah Pengundi Baharu";
-      document.getElementById("editNama").value = "";
-      document.getElementById("editNoKp").value = "";
-      document.getElementById("editTel").value = "";
-      document.getElementById("editNoAhli").value = "";
-      document.getElementById("editTarikhLahir").value = "";
-      document.getElementById("editCawangan").value = "";
-      document.getElementById("editBahagian").value = "";
-      document.getElementById("editNegeri").value = "";
-      document.getElementById("editPdm").value = keadaan.pdmAktif || "TAMAN KENCHANA";
-      document.getElementById("editAlamat").value = "";
-
-      const btnPadam = document.getElementById("btnPadamRekodEdit");
-      if (btnPadam) btnPadam.classList.add("hidden");
-    }
-
-    function tutupModalEditPengundi() {
-      const modal = document.getElementById("modalEditPengundi");
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
-
-    function simpanEditPengundi(evt) {
-      if (evt) evt.preventDefault();
-      const indeks = parseInt(document.getElementById("editIndeksRekod")?.value || "-1", 10);
-      const pdmBaharu = (document.getElementById("editPdm")?.value || keadaan.pdmAktif || "TAMAN KENCHANA").trim().toUpperCase();
-      const rekodBaharu = {
-        nama: (document.getElementById("editNama")?.value || "").trim(),
-        noKp: (document.getElementById("editNoKp")?.value || "").trim(),
-        tel: (document.getElementById("editTel")?.value || "").trim(),
-        noAhli: (document.getElementById("editNoAhli")?.value || "").trim(),
-        tarikhLahir: (document.getElementById("editTarikhLahir")?.value || "").trim(),
-        namaCawangan: (document.getElementById("editCawangan")?.value || "").trim(),
-        namaBahagian: (document.getElementById("editBahagian")?.value || "").trim(),
-        negeri: (document.getElementById("editNegeri")?.value || "").trim(),
-        pdm: pdmBaharu,
-        alamat: (document.getElementById("editAlamat")?.value || "").trim()
-      };
-
-      if (!rekodBaharu.nama) {
-        paparNotifikasi("Sila masukkan nama pengundi.", "ralat");
-        return;
-      }
-
-      if (indeks >= 0 && indeks < keadaan.rekod.length) {
-        keadaan.rekod[indeks] = { ...keadaan.rekod[indeks], ...rekodBaharu };
-        paparNotifikasi("Rekod pengundi berjaya dikemas kini.", "berjaya");
-      } else {
-        keadaan.rekod.unshift(rekodBaharu);
-        keadaan.senaraiPanelSemasa.unshift(rekodBaharu);
-        paparNotifikasi("Pengundi baharu berjaya ditambah.", "berjaya");
-      }
-
-      if (pdmBaharu && !keadaan.senaraiPdm.includes(pdmBaharu)) {
-        keadaan.senaraiPdm.push(pdmBaharu);
-      }
-
-      simpanStoran();
-      kemasKiniSemuaPaparan();
-      tapisDalamPanelSisi();
-      tutupModalEditPengundi();
-    }
-
-    function padamRekodDariModal() {
-      const indeks = parseInt(document.getElementById("editIndeksRekod")?.value || "-1", 10);
-      if (indeks < 0 || indeks >= keadaan.rekod.length) return;
-      const sasaran = keadaan.rekod[indeks];
-      keadaan.rekod.splice(indeks, 1);
-      keadaan.senaraiPanelSemasa = keadaan.senaraiPanelSemasa.filter((r) => r !== sasaran);
-      simpanStoran();
-      kemasKiniSemuaPaparan();
-      tapisDalamPanelSisi();
-      tutupModalEditPengundi();
-      paparNotifikasi("Rekod pengundi telah dipadam.", "info");
     }
 
     function cetakSenaraiPanelSisi() {
